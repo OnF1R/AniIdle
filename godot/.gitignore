@@ -1,0 +1,6 @@
+.godot/
+.xdg/
+*.apk
+/content/
+/world.json
+/journal.json
