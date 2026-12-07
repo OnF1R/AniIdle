@@ -1,0 +1,417 @@
+{
+  "won": true,
+  "rounds": 5,
+  "coin": 200,
+  "sword": 1,
+  "xp": 15,
+  "attack": 9,
+  "webSave": {
+    "version": 2,
+    "chapter": "chapter.1.start",
+    "hero": {
+      "name": "Странник",
+      "gender": "unspecified",
+      "appearance": {},
+      "level": 1,
+      "maxHp": 36,
+      "attack": 9,
+      "defense": 0,
+      "experience": 15,
+      "totalExperience": 15,
+      "developmentPoints": 0,
+      "developmentChoices": []
+    },
+    "resources": {
+      "coin": 200,
+      "wood": 50,
+      "herb": 0,
+      "stone": 0,
+      "ore": 0,
+      "cloth": 0
+    },
+    "inventory": {
+      "gear.rusty_sword": 0,
+      "gift.moon_tea": 4
+    },
+    "equipment": {
+      "weapon": "gear.rusty_sword",
+      "armor": null,
+      "accessory": null,
+      "talisman": null
+    },
+    "buildings": {
+      "home": {
+        "level": 1,
+        "built": true
+      },
+      "garden": {
+        "level": 0,
+        "built": false
+      },
+      "cafe": {
+        "level": 0,
+        "built": false
+      },
+      "smithy": {
+        "level": 0,
+        "built": false
+      },
+      "herbalist": {
+        "level": 0,
+        "built": false
+      },
+      "atelier": {
+        "level": 0,
+        "built": false
+      },
+      "expedition_post": {
+        "level": 0,
+        "built": false
+      }
+    },
+    "party": [
+      "hero"
+    ],
+    "characters": {
+      "iva": {
+        "unlocked": true,
+        "friendship": 0,
+        "romance": 0,
+        "readScenes": [],
+        "decisions": {},
+        "job": null,
+        "level": 1
+      },
+      "ruda": {
+        "unlocked": false,
+        "friendship": 0,
+        "romance": 0,
+        "readScenes": [],
+        "decisions": {},
+        "job": null,
+        "level": 1
+      },
+      "liora": {
+        "unlocked": false,
+        "friendship": 0,
+        "romance": 0,
+        "readScenes": [],
+        "decisions": {},
+        "job": null,
+        "level": 1
+      },
+      "nei": {
+        "unlocked": false,
+        "friendship": 0,
+        "romance": 0,
+        "readScenes": [],
+        "decisions": {},
+        "job": null,
+        "level": 1
+      },
+      "mira": {
+        "unlocked": false,
+        "friendship": 0,
+        "romance": 0,
+        "readScenes": [],
+        "decisions": {},
+        "job": null,
+        "level": 1
+      },
+      "sever": {
+        "unlocked": false,
+        "friendship": 0,
+        "romance": 0,
+        "readScenes": [],
+        "decisions": {},
+        "job": null,
+        "level": 1
+      }
+    },
+    "flags": {
+      "chapter.1.road_cleared": true
+    },
+    "sceneProgress": {},
+    "expedition": {
+      "routeId": "route.old_road",
+      "party": [
+        "hero"
+      ],
+      "remainingSeconds": 0,
+      "ready": true,
+      "rewardClaimed": true,
+      "firstClear": true,
+      "accumulatedRewards": {
+        "resources": {},
+        "items": {}
+      },
+      "bankedRuns": 0,
+      "autoRepeat": false,
+      "battle": {
+        "won": true,
+        "rounds": 5,
+        "enemyHp": 0,
+        "enemyMaxHp": 22,
+        "party": [
+          {
+            "id": "hero",
+            "hp": 28,
+            "maxHp": 36
+          }
+        ],
+        "signals": [],
+        "log": [
+          {
+            "round": 1,
+            "attacks": [
+              {
+                "actor": "hero",
+                "damage": 5
+              }
+            ],
+            "signals": [],
+            "enemyHp": 17,
+            "partyHp": [
+              {
+                "id": "hero",
+                "hp": 34
+              }
+            ],
+            "healing": null,
+            "incoming": {
+              "target": "hero",
+              "damage": 2
+            }
+          },
+          {
+            "round": 2,
+            "attacks": [
+              {
+                "actor": "hero",
+                "damage": 5
+              }
+            ],
+            "signals": [],
+            "enemyHp": 12,
+            "partyHp": [
+              {
+                "id": "hero",
+                "hp": 32
+              }
+            ],
+            "healing": null,
+            "incoming": {
+              "target": "hero",
+              "damage": 2
+            }
+          },
+          {
+            "round": 3,
+            "attacks": [
+              {
+                "actor": "hero",
+                "damage": 5
+              }
+            ],
+            "signals": [],
+            "enemyHp": 7,
+            "partyHp": [
+              {
+                "id": "hero",
+                "hp": 30
+              }
+            ],
+            "healing": null,
+            "incoming": {
+              "target": "hero",
+              "damage": 2
+            }
+          },
+          {
+            "round": 4,
+            "attacks": [
+              {
+                "actor": "hero",
+                "damage": 5
+              }
+            ],
+            "signals": [],
+            "enemyHp": 2,
+            "partyHp": [
+              {
+                "id": "hero",
+                "hp": 28
+              }
+            ],
+            "healing": null,
+            "incoming": {
+              "target": "hero",
+              "damage": 2
+            }
+          },
+          {
+            "round": 5,
+            "attacks": [
+              {
+                "actor": "hero",
+                "damage": 2
+              }
+            ],
+            "signals": [],
+            "enemyHp": 0,
+            "partyHp": [
+              {
+                "id": "hero",
+                "hp": 28
+              }
+            ],
+            "won": true
+          }
+        ]
+      }
+    },
+    "productionRemainders": {
+      "home:output:coin": 0.2
+    },
+    "lastUtc": 12,
+    "pendingRewards": {
+      "routeId": "route.old_road",
+      "won": true,
+      "battle": {
+        "won": true,
+        "rounds": 5,
+        "enemyHp": 0,
+        "enemyMaxHp": 22,
+        "party": [
+          {
+            "id": "hero",
+            "hp": 28,
+            "maxHp": 36
+          }
+        ],
+        "signals": [],
+        "log": [
+          {
+            "round": 1,
+            "attacks": [
+              {
+                "actor": "hero",
+                "damage": 5
+              }
+            ],
+            "signals": [],
+            "enemyHp": 17,
+            "partyHp": [
+              {
+                "id": "hero",
+                "hp": 34
+              }
+            ],
+            "healing": null,
+            "incoming": {
+              "target": "hero",
+              "damage": 2
+            }
+          },
+          {
+            "round": 2,
+            "attacks": [
+              {
+                "actor": "hero",
+                "damage": 5
+              }
+            ],
+            "signals": [],
+            "enemyHp": 12,
+            "partyHp": [
+              {
+                "id": "hero",
+                "hp": 32
+              }
+            ],
+            "healing": null,
+            "incoming": {
+              "target": "hero",
+              "damage": 2
+            }
+          },
+          {
+            "round": 3,
+            "attacks": [
+              {
+                "actor": "hero",
+                "damage": 5
+              }
+            ],
+            "signals": [],
+            "enemyHp": 7,
+            "partyHp": [
+              {
+                "id": "hero",
+                "hp": 30
+              }
+            ],
+            "healing": null,
+            "incoming": {
+              "target": "hero",
+              "damage": 2
+            }
+          },
+          {
+            "round": 4,
+            "attacks": [
+              {
+                "actor": "hero",
+                "damage": 5
+              }
+            ],
+            "signals": [],
+            "enemyHp": 2,
+            "partyHp": [
+              {
+                "id": "hero",
+                "hp": 28
+              }
+            ],
+            "healing": null,
+            "incoming": {
+              "target": "hero",
+              "damage": 2
+            }
+          },
+          {
+            "round": 5,
+            "attacks": [
+              {
+                "actor": "hero",
+                "damage": 2
+              }
+            ],
+            "signals": [],
+            "enemyHp": 0,
+            "partyHp": [
+              {
+                "id": "hero",
+                "hp": 28
+              }
+            ],
+            "won": true
+          }
+        ]
+      },
+      "completedRuns": 1,
+      "experience": 15,
+      "rewards": {
+        "resources": {
+          "coin": 200,
+          "wood": 50
+        },
+        "items": {
+          "gear.rusty_sword": 1,
+          "gift.moon_tea": 4
+        },
+        "events": []
+      }
+    }
+  }
+}

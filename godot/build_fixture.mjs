@@ -1,0 +1,10 @@
+import {readFileSync, writeFileSync} from "node:fs";
+import * as E from "../web/engine.mjs";
+const read = file => JSON.parse(readFileSync(new URL(file,import.meta.url),"utf8"));
+const world = read("../web/world.json");
+world.characters = read("../web/content/index.json").map(id => read("../web/content/characters/"+id+".json"));
+const s0 = E.newGame(world,{now:0});
+const started = E.startExpedition(s0,world,"route.old_road");
+const after = E.claimExpedition(E.advance(started,world,12),world);
+const equipped = E.equip(after,world,"weapon","gear.rusty_sword");
+writeFileSync(new URL("./parity.json",import.meta.url),JSON.stringify({won:started.expedition.battle.won,rounds:started.expedition.battle.rounds,coin:after.resources.coin,sword:after.inventory["gear.rusty_sword"],xp:after.hero.experience,attack:equipped.hero.attack,webSave:equipped},null,2)+"\n");
