@@ -6,6 +6,7 @@ run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/use_custom_user_dir=true
 config/custom_user_dir_name="AniIdleGodot"
+config/quit_on_go_back=false
 
 [display]
 window/size/viewport_width=390
@@ -23,3 +24,4 @@ pointing/emulate_mouse_from_touch=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.055, 0.051, 0.085, 1)
+textures/vram_compression/import_etc2_astc=true
