@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 1,
+  "id": "ruda",
+  "name": "Руда",
+  "version": 1,
+  "tags": [
+    "Кузнец",
+    "defense"
+  ],
+  "startsUnlocked": false,
+  "profile": {
+    "greetings": ["Прислушайся. Чистый металл долго поёт.", "Подержишь фонарь? Хочу разглядеть клеймо."],
+    "profession": "Кузнец",
+    "description": "Выстукивает по наковальне имена потерянных инструментов. Хочет вернуть городу голос.",
+    "personality": "Выстукивает по наковальне имена потерянных инструментов. Хочет вернуть городу голос.",
+    "interests": [
+      "колокольный звон"
+    ],
+    "story": "Из одной формы выйдет один большой колокол. А если перелить бронзу, хватит на три маленьких.",
+    "giftReaction": "Такой подарок в горне не выкуешь."
+  },
+  "materials": {
+    "portrait": "content/assets/ruda.webp",
+    "thumbnail": "content/assets/ruda-thumb.webp",
+    "emotions": {
+      "smile": "content/assets/ruda-smile.webp"
+    },
+    "sprite": "content/assets/ruda-walk.webp",
+    "costumes": [
+      {
+        "id": "default",
+        "name": "Повседневный",
+        "texture": "content/assets/ruda-walk.webp"
+      },
+      {
+        "id": "festival",
+        "name": "Вечер фонарей",
+        "texture": "content/assets/ruda-festival.webp"
+      }
+    ],
+    "sources": [
+      {
+        "path": "content/assets/ruda.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/ruda-thumb.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/ruda-smile.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/ruda-walk.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/ruda-festival.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      }
+    ]
+  },
+  "combat": {
+    "role": "defense",
+    "element": "ember",
+    "skillName": "Закалённый жар",
+    "stats": {
+      "hp": 48,
+      "attack": 4,
+      "defense": 7
+    },
+    "growth": {
+      "hp": 3,
+      "attack": 1
+    },
+    "abilities": [
+      "guard"
+    ],
+    "equipmentSlots": [
+      "weapon",
+      "accessory"
+    ]
+  },
+  "settlement": {
+    "job": "smith",
+    "venues": [
+      "smithy"
+    ],
+    "effects": []
+  },
+  "unlock": {
+    "conditions": [
+      {
+        "type": "flag",
+        "id": "chapter.1.woods_cleared",
+        "value": true
+      },
+      {
+        "type": "building",
+        "id": "smithy",
+        "level": 1
+      }
+    ]
+  },
+  "gifts": [
+    "gift.moon_tea"
+  ],
+  "scenes": [
+    {
+      "id": "scene.ruda.1",
+      "title": "Лишний удар",
+      "characterId": "ruda",
+      "minFriendship": 0,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "ruda",
+          "text": "Слышишь? После каждого третьего удара с горы отзывается четвёртый. Нет, это не эхо.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "ruda",
+          "text": "Я отлила колокол для маяка. Когда башня смолкла, оставила молот прямо в углях.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Послушать в тишине",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "ruda",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Ответить четвёртым ударом",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "ruda",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "ruda",
+          "emotion": "smile",
+          "text": "С горы доносится тонкий звон. Руда поднимает молот впервые за зиму.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "ruda",
+          "emotion": "smile",
+          "text": "Точно! Так звенит половина бронзового кольца. Вторую мы ещё найдём.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.ruda.2",
+      "title": "Шов на бронзе",
+      "characterId": "ruda",
+      "minFriendship": 4,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "ruda",
+          "text": "Видишь рубец? Бронза остыла в форме. Заказчик велел спилить шов, а я послушалась.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "ruda",
+          "text": "Теперь боюсь, что мой колокол развалился первым. Другие строили башню, веря моему слову.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Испытать осколок",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "ruda",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Спросить у лодочника",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "ruda",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "ruda",
+          "emotion": "smile",
+          "text": "Осколок поёт чисто. Руда с облегчением распускает косу — совсем затянула узел.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "ruda",
+          "emotion": "smile",
+          "text": "Север помнит, как колокол бил под водой. Значит, треснуло что-то другое.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.ruda.3",
+      "title": "Три голоса",
+      "characterId": "ruda",
+      "minFriendship": 10,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "ruda",
+          "text": "Из одной формы выйдет один большой колокол. А если перелить бронзу, хватит на три маленьких.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "ruda",
+          "text": "Даже если замолчит башня, улицы смогут окликать путников по очереди.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Отлить три",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "ruda",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Оставить эталон звука",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "ruda",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "ruda",
+          "emotion": "smile",
+          "text": "Держи ковш обеими руками. Первый колокольчик будет для кафе.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "ruda",
+          "emotion": "smile",
+          "text": "Мы настроим их по камертону. Вот услышишь, весь посёлок попадёт в ноту.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.ruda.4",
+      "title": "Звон после смены",
+      "characterId": "ruda",
+      "minFriendship": 16,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "ruda",
+          "text": "Всё слышно? Отлично. Есть ещё одно дело, оно совсем без молотка.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "ruda",
+          "text": "Я запомнила твои шаги. Знаю, когда за дверью ты, даже если на улице кричат торговцы.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Подойти ближе",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "romance",
+                  "characterId": "ruda",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Устроить вечер для мастерской",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "ruda",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "ruda",
+          "emotion": "smile",
+          "text": "Руда касается твоего лба своим. Впервые её уши краснеют вдали от горна.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "ruda",
+          "emotion": "smile",
+          "text": "Она зовёт учеников, и каждому вешает на фартук крошечный медный колокол.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.ruda.neighbors",
+      "characterId": "ruda",
+      "title": "Застёжка для колокольчика",
+      "minFriendship": 0,
+      "conditions": [
+        {
+          "type": "building",
+          "id": "atelier",
+          "built": true
+        },
+        {
+          "type": "flag",
+          "id": "chapter.1.woods_cleared",
+          "value": true
+        }
+      ],
+      "entry": "meet",
+      "nodes": [
+        {
+          "id": "meet",
+          "type": "say",
+          "speaker": "ruda",
+          "text": "Когда дети бегут, мой колокольчик переворачивается и глохнет. Я пробовала сделать его тяжелее, но стало только хуже.",
+          "next": "reply"
+        },
+        {
+          "id": "reply",
+          "type": "say",
+          "speaker": "liora",
+          "text": "Послушай ткань. Сделаем петлю по косой, и язычок сам качнётся куда надо.",
+          "next": "choose"
+        },
+        {
+          "id": "choose",
+          "type": "choice",
+          "options": [
+            {
+              "id": "help",
+              "text": "Примерить на рукав",
+              "next": "finish_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "liora",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "invite",
+              "text": "Закрепить у ворот",
+              "next": "finish_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "ruda",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "finish_a",
+          "type": "say",
+          "speaker": "ruda",
+          "text": "Руда встряхивает рукой. Мягкое золото звука покидает мастерскую, и Лиора впервые танцует под швейный звон.",
+          "emotion": "smile",
+          "next": "end"
+        },
+        {
+          "id": "finish_b",
+          "type": "say",
+          "speaker": "liora",
+          "text": "К вечеру у ворот покачивается лента. Теперь о госте извещает ветер задолго до стука.",
+          "emotion": "smile",
+          "next": "end"
+        },
+        {
+          "id": "end",
+          "type": "end"
+        }
+      ]
+    }
+  ]
+}

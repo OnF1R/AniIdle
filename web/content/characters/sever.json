@@ -1,0 +1,413 @@
+{
+  "schemaVersion": 1,
+  "id": "sever",
+  "name": "Север",
+  "version": 1,
+  "tags": [
+    "Паромщик",
+    "defense"
+  ],
+  "startsUnlocked": false,
+  "profile": {
+    "greetings": ["Река сегодня тихая. Даже канат не скрипит.", "С того берега видно наше самое тёплое окно."],
+    "profession": "Паромщик",
+    "description": "Перевозит людей и письма через затопленные кварталы. Помнит дно реки до наводнения.",
+    "personality": "Перевозит людей и письма через затопленные кварталы. Помнит дно реки до наводнения.",
+    "interests": [
+      "корабельные узлы"
+    ],
+    "story": "Нашёл на дне кухонную ручку. Думал, захочу поднять весь дом, если дотянусь хоть до одной вещи.",
+    "giftReaction": "Для такого груза в лодке всегда найдётся место."
+  },
+  "materials": {
+    "portrait": "content/assets/sever.webp",
+    "thumbnail": "content/assets/sever-thumb.webp",
+    "emotions": {
+      "smile": "content/assets/sever-smile.webp"
+    },
+    "sprite": "content/assets/sever-walk.webp",
+    "costumes": [
+      {
+        "id": "default",
+        "name": "Повседневный",
+        "texture": "content/assets/sever-walk.webp"
+      },
+      {
+        "id": "festival",
+        "name": "Вечер фонарей",
+        "texture": "content/assets/sever-festival.webp"
+      }
+    ],
+    "sources": [
+      {
+        "path": "content/assets/sever.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/sever-thumb.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/sever-smile.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/sever-walk.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/sever-festival.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      }
+    ]
+  },
+  "combat": {
+    "role": "defense",
+    "element": "dew",
+    "skillName": "Волна возвращения",
+    "stats": {
+      "hp": 48,
+      "attack": 4,
+      "defense": 7
+    },
+    "growth": {
+      "hp": 3,
+      "attack": 1
+    },
+    "abilities": [
+      "guard"
+    ],
+    "equipmentSlots": [
+      "weapon",
+      "accessory"
+    ]
+  },
+  "settlement": {
+    "job": "boatman",
+    "venues": [
+      "expedition_post"
+    ],
+    "effects": []
+  },
+  "unlock": {
+    "conditions": [
+      {
+        "type": "flag",
+        "id": "chapter.1.quarter_cleared",
+        "value": true
+      },
+      {
+        "type": "building",
+        "id": "expedition_post",
+        "level": 1
+      }
+    ]
+  },
+  "gifts": [
+    "gift.sweet_roll"
+  ],
+  "scenes": [
+    {
+      "id": "scene.sever.1",
+      "title": "Дом под лодкой",
+      "characterId": "sever",
+      "minFriendship": 0,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "sever",
+          "text": "Видишь пузырьки? Там под нами моя кухня. По утрам в трубе застревает рыба и ругается на весь залив.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "sever",
+          "text": "Север отпускает якорь. За шуткой слышно, как тяжело ему здесь проходить.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Посидеть молча",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "sever",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Спросить про кухню",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "sever",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "sever",
+          "emotion": "smile",
+          "text": "Со дна поднимается серебристая рыбка. Он провожает её ладонью, как старую соседку.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "sever",
+          "emotion": "smile",
+          "text": "Там был жёлтый стол. За ним даже зимой было лето.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.sever.2",
+      "title": "Непосланное",
+      "characterId": "sever",
+      "minFriendship": 4,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "sever",
+          "text": "В жестянке лежат двадцать писем. Адреса смыло, а почерк родных я узнаю.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "sever",
+          "text": "Можно отдать каждое тому, кто ждёт. Да кто я такой, чтобы решать за воду?",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Повесить список у кафе",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "sever",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Открыть почту на пристани",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "sever",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "sever",
+          "emotion": "smile",
+          "text": "Утром у списка выстраивается очередь. Кто-то просто гладит знакомые буквы.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "sever",
+          "emotion": "smile",
+          "text": "Под навесом Север ставит жёлтый стол. Впервые после паводка ему нужен ключ от двери.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.sever.3",
+      "title": "Берег без дома",
+      "characterId": "sever",
+      "minFriendship": 10,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "sever",
+          "text": "Нашёл на дне кухонную ручку. Думал, захочу поднять весь дом, если дотянусь хоть до одной вещи.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "sever",
+          "text": "А сейчас думаю: неплохое весло получится из ножки старого стола.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Сделать весло",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "sever",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Оставить ручку в почтовой лавке",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "sever",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "sever",
+          "emotion": "smile",
+          "text": "Север правит лодкой в сторону нового причала. Дерево держит воду, как раньше держало чайник.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "sever",
+          "emotion": "smile",
+          "text": "Теперь каждый, кто тянет за ручку двери, ненадолго заходит в его старый дом.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.sever.4",
+      "title": "Второе весло",
+      "characterId": "sever",
+      "minFriendship": 16,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "sever",
+          "text": "Я всегда возил людей с берега на берег. А тебя хочу позвать без всякого дела.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "sever",
+          "text": "Если туман поднимется, не бойся. Я эту реку помню даже ночью.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Сесть рядом",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "romance",
+                  "characterId": "sever",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Взять второе весло",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "sever",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "sever",
+          "emotion": "smile",
+          "text": "Север обнимает тебя за плечи. Лодка плывёт сама, и он впервые этому рад.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "sever",
+          "emotion": "smile",
+          "text": "Вы идёте против течения в одном ритме. На обратном пути он доверяет тебе руль.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    }
+  ]
+}

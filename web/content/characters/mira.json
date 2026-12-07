@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 1,
+  "id": "mira",
+  "name": "Мира",
+  "version": 1,
+  "tags": [
+    "Хозяйка кафе",
+    "support"
+  ],
+  "startsUnlocked": false,
+  "profile": {
+    "greetings": ["Край у пирога хрустящий. Будешь пробовать?", "Пока хлеб остывает, посиди со мной."],
+    "profession": "Хозяйка кафе",
+    "description": "Печёт хлеб в формах от маячных ламп. Ведёт тетрадь заказов тех, кто пока не вернулся.",
+    "personality": "Печёт хлеб в формах от маячных ламп. Ведёт тетрадь заказов тех, кто пока не вернулся.",
+    "interests": [
+      "завтраки для ночной смены"
+    ],
+    "story": "В книге заказов записаны не цены. Здесь — кто любил корку, а кто отламывал её для собак.",
+    "giftReaction": "Только не уходи. Всё вкусное я делю пополам."
+  },
+  "materials": {
+    "portrait": "content/assets/mira.webp",
+    "thumbnail": "content/assets/mira-thumb.webp",
+    "emotions": {
+      "smile": "content/assets/mira-smile.webp"
+    },
+    "sprite": "content/assets/mira-walk.webp",
+    "costumes": [
+      {
+        "id": "default",
+        "name": "Повседневный",
+        "texture": "content/assets/mira-walk.webp"
+      },
+      {
+        "id": "festival",
+        "name": "Вечер фонарей",
+        "texture": "content/assets/mira-festival.webp"
+      }
+    ],
+    "sources": [
+      {
+        "path": "content/assets/mira.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/mira-thumb.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/mira-smile.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/mira-walk.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/mira-festival.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      }
+    ]
+  },
+  "combat": {
+    "role": "support",
+    "element": "ember",
+    "skillName": "Огонёк из печи",
+    "stats": {
+      "hp": 36,
+      "attack": 4,
+      "defense": 3
+    },
+    "growth": {
+      "hp": 3,
+      "attack": 1
+    },
+    "abilities": [
+      "heal"
+    ],
+    "equipmentSlots": [
+      "weapon",
+      "accessory"
+    ]
+  },
+  "settlement": {
+    "job": "cook",
+    "venues": [
+      "cafe"
+    ],
+    "effects": []
+  },
+  "unlock": {
+    "conditions": [
+      {
+        "type": "flag",
+        "id": "chapter.1.road_cleared",
+        "value": true
+      },
+      {
+        "type": "building",
+        "id": "cafe",
+        "level": 1
+      }
+    ]
+  },
+  "gifts": [
+    "gift.sweet_roll"
+  ],
+  "scenes": [
+    {
+      "id": "scene.mira.1",
+      "title": "Заказ у окна",
+      "characterId": "mira",
+      "minFriendship": 0,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "mira",
+          "text": "Этот столик занят. То есть пуст, конечно. За ним всегда завтракали смотрители после ночной смены.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "mira",
+          "text": "Я всё выставляю три чашки. А сегодня у ворот трое настоящих голодных путников.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Пригласить за стол",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "mira",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Накрыть ещё один",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "mira",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "mira",
+          "emotion": "smile",
+          "text": "Чашки наконец греют чьи-то ладони. Мира снимает с двери табличку «Закрыто».",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "mira",
+          "emotion": "smile",
+          "text": "Путники сами сдвигают столы. Мира подходит с подносом и вдруг смеётся.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.mira.2",
+      "title": "Рецепт на троих",
+      "characterId": "mira",
+      "minFriendship": 4,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "mira",
+          "text": "Никак не получается испечь один маленький хлеб. Руки сами отмеряют муку на старую смену.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "mira",
+          "text": "Можно заморозить тесто. Или позвать тех, кто встаёт ещё раньше меня.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Отнести в мастерскую",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "mira",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Позвать садовников",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "mira",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "mira",
+          "emotion": "smile",
+          "text": "Руда взвешивает булочку на ладони. Лучший противовес для молотка, говорит она.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "mira",
+          "emotion": "smile",
+          "text": "Ива приносит пучок тимьяна. К вечеру у хлеба появляется свой садовый запах.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.mira.3",
+      "title": "Закладки",
+      "characterId": "mira",
+      "minFriendship": 10,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "mira",
+          "text": "В книге заказов записаны не цены. Здесь — кто любил корку, а кто отламывал её для собак.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "mira",
+          "text": "Я хочу дать книгу гостям. Страшно увидеть на их месте новые имена.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Начать свежую страницу",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "mira",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Вклеить рисунки старых гостей",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "mira",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "mira",
+          "emotion": "smile",
+          "text": "Мира пишет твоё имя и оставляет рядом место для завтрашнего заказа.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "mira",
+          "emotion": "smile",
+          "text": "Теперь бывшие смотрители сидят на полях и будто кивают новым посетителям.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.mira.4",
+      "title": "После закрытия",
+      "characterId": "mira",
+      "minFriendship": 16,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "mira",
+          "text": "Последний стул давно стоит на столе. Почему же я оставила свет у окна?",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "mira",
+          "text": "Хотела узнать, захочешь ли ты прийти, когда здесь уже нечего покупать.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Остаться до утра",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "romance",
+                  "characterId": "mira",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Испечь хлеб на завтра",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "mira",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "mira",
+          "emotion": "smile",
+          "text": "Мира гасит лампу. Из окна всё равно льётся мягкий свет маяка.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "mira",
+          "emotion": "smile",
+          "text": "Вы месите тесто в четыре руки. Утром у каждого гостя будет хлеб в форме смешного сердца.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.mira.neighbors",
+      "characterId": "mira",
+      "title": "Дар для ночной смены",
+      "minFriendship": 0,
+      "conditions": [
+        {
+          "type": "building",
+          "id": "herbalist",
+          "built": true
+        },
+        {
+          "type": "flag",
+          "id": "chapter.1.road_cleared",
+          "value": true
+        }
+      ],
+      "entry": "meet",
+      "nodes": [
+        {
+          "id": "meet",
+          "type": "say",
+          "speaker": "mira",
+          "text": "Это ведь тимьян? Кто-то уложил веточки поперёк теста, и каравай раскрылся, будто книжка.",
+          "next": "reply"
+        },
+        {
+          "id": "reply",
+          "type": "say",
+          "speaker": "iva",
+          "text": "Я хотела, чтобы в темноте смотрители могли разделить ломти поровну. Попробуешь, {address}?",
+          "next": "choose"
+        },
+        {
+          "id": "choose",
+          "type": "choice",
+          "options": [
+            {
+              "id": "help",
+              "text": "Нарезать потолще",
+              "next": "finish_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "iva",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "invite",
+              "text": "Отправить рецепт на пост",
+              "next": "finish_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "mira",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "finish_a",
+          "type": "say",
+          "speaker": "mira",
+          "text": "Вот теперь хватит и тому, кто возьмёт самый последний ломоть. Упакуй его в лист, Ива.",
+          "emotion": "smile",
+          "next": "end"
+        },
+        {
+          "id": "finish_b",
+          "type": "say",
+          "speaker": "iva",
+          "text": "Я напишу на обороте, сколько ждать от печи до первого хруста. Ночью часы видны не всем.",
+          "emotion": "smile",
+          "next": "end"
+        },
+        {
+          "id": "end",
+          "type": "end"
+        }
+      ]
+    }
+  ]
+}

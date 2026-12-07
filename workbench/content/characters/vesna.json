@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "vesna",
+  "version": 1,
+  "name": "Весна",
+  "tags": ["support", "story", "road"],
+  "profile": {
+    "personality": "Внимательная, немного упрямая",
+    "description": "Проводница старых дорог, которая помнит по именам каждый дом у тракта.",
+    "interests": ["карты", "травяной чай", "старые песни"],
+    "story": "Весна вернулась в посёлок, чтобы понять, почему дорожный маяк погас. Она боится, что виновата в исчезновении прежнего смотрителя."
+  },
+  "materials": {
+    "portrait": "content/assets/vesna.webp",
+    "emotions": { "neutral": "content/assets/vesna.webp", "smile": "content/assets/vesna.webp" },
+    "sprite": "content/assets/vesna-walk.webp",
+    "costumes": [{ "id": "default", "name": "Дорожный плащ", "texture": "content/assets/vesna.webp" }],
+    "sources": [
+      { "path": "content/assets/vesna.webp", "source": "Existing local project art reused for this editor fixture", "license": "local test fixture", "attribution": "AniIdle project" },
+      { "path": "content/assets/vesna-walk.webp", "source": "Existing local project art reused for this editor fixture", "license": "local test fixture", "attribution": "AniIdle project" }
+    ]
+  },
+  "combat": {
+    "role": "support",
+    "stats": { "hp": 105, "attack": 9, "defense": 8 },
+    "growth": { "hp": 8, "attack": 2, "defense": 2 },
+    "abilities": ["heal"],
+    "equipmentSlots": ["weapon", "armor", "accessory"]
+  },
+  "settlement": { "job": "herbalist", "venues": ["herbalist"], "effects": [] },
+  "unlock": { "conditions": [{ "type": "flag", "id": "chapter.1.road_cleared", "value": true }] },
+  "gifts": ["gift.wildflower"],
+  "scenes": [
+    {
+      "id": "scene.vesna.first_meeting",
+      "oneShot": true,
+      "entry": "arrival",
+      "nodes": [
+        { "id": "arrival", "type": "say", "speaker": "vesna", "text": "Ты тоже заметил, что старая дорога стала тише?", "next": "offer" },
+        { "id": "offer", "type": "choice", "options": [
+          { "id": "walk", "text": "Давай пройдём её вместе.", "next": "thanks", "effects": [{ "type": "friendship", "characterId": "vesna", "value": 5 }] },
+          { "id": "listen", "text": "Расскажи о смотрителе.", "next": "story", "effects": [] }
+        ] },
+        { "id": "thanks", "type": "say", "speaker": "vesna", "text": "Спасибо. Когда рядом кто-то идёт, туман уже не кажется таким густым.", "next": "end" },
+        { "id": "story", "type": "say", "speaker": "vesna", "text": "Смотритель оставлял на карте заметки о каждом путнике. Я хочу найти их все.", "next": "effect" },
+        { "id": "effect", "type": "effect", "effects": [{ "type": "flag", "id": "story.vesna.met", "value": true }], "next": "end" },
+        { "id": "end", "type": "end" }
+      ]
+    }
+  ]
+}

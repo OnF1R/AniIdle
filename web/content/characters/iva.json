@@ -1,0 +1,402 @@
+{
+  "schemaVersion": 1,
+  "id": "iva",
+  "name": "Ива",
+  "version": 1,
+  "tags": [
+    "Травница",
+    "support"
+  ],
+  "startsUnlocked": true,
+  "profile": {
+    "greetings": ["Видишь росу? До полудня соберу целую склянку.", "Мята пахнет сильнее, если задеть её рукавом."],
+    "profession": "Травница",
+    "description": "Различает растения по шороху листьев. Ищет сад, который её наставница вырастила на обочине.",
+    "personality": "Различает растения по шороху листьев. Ищет сад, который её наставница вырастила на обочине.",
+    "interests": [
+      "запах дождя"
+    ],
+    "story": "У наставницы был мелкий почерк, как лапки зяблика. На этом листе его подделала я.",
+    "giftReaction": "Ты прогреешь мне руки даже через кружку."
+  },
+  "materials": {
+    "portrait": "content/assets/iva.webp",
+    "thumbnail": "content/assets/iva-thumb.webp",
+    "emotions": {
+      "smile": "content/assets/iva-smile.webp"
+    },
+    "sprite": "content/assets/iva-walk.webp",
+    "costumes": [
+      {
+        "id": "default",
+        "name": "Повседневный",
+        "texture": "content/assets/iva-walk.webp"
+      },
+      {
+        "id": "festival",
+        "name": "Вечер фонарей",
+        "texture": "content/assets/iva-festival.webp"
+      }
+    ],
+    "sources": [
+      {
+        "path": "content/assets/iva.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/iva-thumb.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/iva-smile.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/iva-walk.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/iva-festival.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      }
+    ]
+  },
+  "combat": {
+    "role": "support",
+    "element": "dew",
+    "skillName": "Роса на ладони",
+    "stats": {
+      "hp": 36,
+      "attack": 4,
+      "defense": 3
+    },
+    "growth": {
+      "hp": 3,
+      "attack": 1
+    },
+    "abilities": [
+      "heal"
+    ],
+    "equipmentSlots": [
+      "weapon",
+      "accessory"
+    ]
+  },
+  "settlement": {
+    "job": "herbalist",
+    "venues": [
+      "herbalist"
+    ],
+    "effects": []
+  },
+  "unlock": {
+    "conditions": []
+  },
+  "gifts": [
+    "gift.moon_tea"
+  ],
+  "scenes": [
+    {
+      "id": "scene.iva.1",
+      "title": "Сад на обороте карты",
+      "characterId": "iva",
+      "minFriendship": 0,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "iva",
+          "text": "Видишь белый пух на сапогах? Такие семена цепляются только там, где туман тоньше ладони. Я думала, они вымерли.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "iva",
+          "text": "Моя наставница прятала грядки вдоль дороги. Пока все искали башню, путники шли домой по запаху мяты.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Посеем у ворот",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "iva",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Сохраним для дороги",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "iva",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "iva",
+          "emotion": "smile",
+          "text": "Тогда придержи землю. Ростку всё равно, чьё имя напишут на табличке.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "iva",
+          "emotion": "smile",
+          "text": "Держи половину. Хочу, чтобы дорога начиналась с обоих концов.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.iva.2",
+      "title": "Чай со вкусом железа",
+      "characterId": "iva",
+      "minFriendship": 4,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "iva",
+          "text": "Три ночи я заваривала эти листья и винила чайник. А сегодня попробовала воду из канавы.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "iva",
+          "text": "В ручье ржавчина со старого маяка. Здесь погиб даже камыш. Придётся отвести родник подальше.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Прорыть русло вместе",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "iva",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Позвать кузнеца",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "iva",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "iva",
+          "emotion": "smile",
+          "text": "Только сначала закатай рукава, {name}. Глина засасывает даже обещания.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "iva",
+          "emotion": "smile",
+          "text": "Руда даст трубы. А я наконец скажу ей, почему по утрам кралась к её водостоку.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.iva.3",
+      "title": "Подпись на гербарии",
+      "characterId": "iva",
+      "minFriendship": 10,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "iva",
+          "text": "У наставницы был мелкий почерк, как лапки зяблика. На этом листе его подделала я.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "iva",
+          "text": "Когда она перестала возвращаться, мне хотелось оставить ещё одну страницу. Думала, однажды признаюсь ей самой.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Подписать своим именем",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "iva",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Оставить рядом её письмо",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "iva",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "iva",
+          "emotion": "smile",
+          "text": "Ива. Четыре буквы. Вот и у сада появился второй садовник.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "iva",
+          "emotion": "smile",
+          "text": "Пусть читают вдвоём. Так ведь мы и работали.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.iva.4",
+      "title": "Где заканчивается грядка",
+      "characterId": "iva",
+      "minFriendship": 16,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "iva",
+          "text": "За оградой раскрылся первый ночной цветок. Говорят, если наклониться близко, слышно дыхание спящего сада.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "iva",
+          "text": "Я слышу только тебя и, кажется, впервые этому рада. Можно я побуду здесь до рассвета?",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Взять за руку",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "romance",
+                  "characterId": "iva",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Заварить чай для двоих",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "iva",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "iva",
+          "emotion": "smile",
+          "text": "Она кладёт ладонь в твою. Цветок уже закрылся, когда вы замечаете рассвет.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "iva",
+          "emotion": "smile",
+          "text": "Ива сбегает за чашками. Одну, с отбитым краем, она отныне держит для тебя.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    }
+  ]
+}

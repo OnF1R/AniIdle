@@ -1,0 +1,413 @@
+{
+  "schemaVersion": 1,
+  "id": "nei",
+  "name": "Нэй",
+  "version": 1,
+  "tags": [
+    "Картограф",
+    "damage"
+  ],
+  "startsUnlocked": false,
+  "profile": {
+    "greetings": ["На старой дороге сегодня две новые пары следов.", "Я вернулся раньше собственного эха."],
+    "profession": "Картограф",
+    "description": "Носит карты на подкладке куртки. Пытается нанести на бумагу дорогу, которая движется.",
+    "personality": "Носит карты на подкладке куртки. Пытается нанести на бумагу дорогу, которая движется.",
+    "interests": [
+      "ночное небо"
+    ],
+    "story": "Мира пробежала от кафе до ворот с завязанными глазами. Ориентировалась по сковородкам и фонтану.",
+    "giftReaction": "Хм. Такую находку и на карту нанести приятно."
+  },
+  "materials": {
+    "portrait": "content/assets/nei.webp",
+    "thumbnail": "content/assets/nei-thumb.webp",
+    "emotions": {
+      "smile": "content/assets/nei-smile.webp"
+    },
+    "sprite": "content/assets/nei-walk.webp",
+    "costumes": [
+      {
+        "id": "default",
+        "name": "Повседневный",
+        "texture": "content/assets/nei-walk.webp"
+      },
+      {
+        "id": "festival",
+        "name": "Вечер фонарей",
+        "texture": "content/assets/nei-festival.webp"
+      }
+    ],
+    "sources": [
+      {
+        "path": "content/assets/nei.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/nei-thumb.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/nei-smile.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/nei-walk.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/nei-festival.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      }
+    ]
+  },
+  "combat": {
+    "role": "damage",
+    "element": "ember",
+    "skillName": "Искра в полёте",
+    "stats": {
+      "hp": 36,
+      "attack": 8,
+      "defense": 3
+    },
+    "growth": {
+      "hp": 3,
+      "attack": 1
+    },
+    "abilities": [
+      "quick_strike"
+    ],
+    "equipmentSlots": [
+      "weapon",
+      "accessory"
+    ]
+  },
+  "settlement": {
+    "job": "scout",
+    "venues": [
+      "expedition_post"
+    ],
+    "effects": []
+  },
+  "unlock": {
+    "conditions": [
+      {
+        "type": "flag",
+        "id": "chapter.1.quarter_cleared",
+        "value": true
+      },
+      {
+        "type": "building",
+        "id": "expedition_post",
+        "level": 1
+      }
+    ]
+  },
+  "gifts": [
+    "gift.moon_tea"
+  ],
+  "scenes": [
+    {
+      "id": "scene.nei.1",
+      "title": "Звезда в водостоке",
+      "characterId": "nei",
+      "minFriendship": 0,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "nei",
+          "text": "На небе двенадцать звёзд Лисицы. В этой луже — тринадцать. Глазами не хлопай, упустишь!",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "nei",
+          "text": "Нэй прикладывает к луже линейку. Лишняя звезда качается даже в безветрие.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Прикрыть фонарь",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "nei",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Посмотреть с моста",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "nei",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "nei",
+          "emotion": "smile",
+          "text": "Это свет линзы! Даже погасший маяк ловит чужой огонь.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "nei",
+          "emotion": "smile",
+          "text": "С высоты видно, как под водой тянется медная труба. Она отражает звезду с другой улицы.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.nei.2",
+      "title": "Белое место",
+      "characterId": "nei",
+      "minFriendship": 4,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "nei",
+          "text": "Когда-то я стёрла отсюда переулок. Думала, пустой участок лучше неверного. Один курьер принял его за поле.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "nei",
+          "text": "Я хожу искать его сумку каждую весну. Сегодня нашла пряжку и боюсь перевернуть.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Очистить вместе",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "nei",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Сверить с журналом",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "nei",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "nei",
+          "emotion": "smile",
+          "text": "На обороте детский кораблик. Кто-то сделал игрушку из старого ремня.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "nei",
+          "emotion": "smile",
+          "text": "Курьер получил новую сумку через неделю. Нэй впервые дочитывает запись до конца.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.nei.3",
+      "title": "Карта на слух",
+      "characterId": "nei",
+      "minFriendship": 10,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "nei",
+          "text": "Мира пробежала от кафе до ворот с завязанными глазами. Ориентировалась по сковородкам и фонтану.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "nei",
+          "text": "Представляешь карту, которую можно услышать? Надо решить, с чего начинается улица.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Записать звон кузницы",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "nei",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Отметить голос реки",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "nei",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "nei",
+          "emotion": "smile",
+          "text": "Три удара укажут поворот у сада. Нэй рисует на полях крошечный молот.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "nei",
+          "emotion": "smile",
+          "text": "Река звучит и в тумане. В её атласе появляются первые волнистые ноты.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.nei.4",
+      "title": "Пустой компас",
+      "characterId": "nei",
+      "minFriendship": 16,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "nei",
+          "text": "Я сняла стрелку. Хотелось хоть раз прийти к кому-нибудь, не сверяясь с направлением.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "nei",
+          "text": "Вот я здесь, {name}. Не заблудилась.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Обнять у порога",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "romance",
+                  "characterId": "nei",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Предложить место за картой",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "nei",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "nei",
+          "emotion": "smile",
+          "text": "Нэй прячет бесполезный компас в карман. Теперь у неё свободны обе руки.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "nei",
+          "emotion": "smile",
+          "text": "За чаем вы придумываете значок для места, куда можно прийти без приглашения.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    }
+  ]
+}

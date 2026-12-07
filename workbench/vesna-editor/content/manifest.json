@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "characters": [
+    "vesna"
+  ],
+  "assets": [
+    "content/assets/vesna-portrait.webp",
+    "content/assets/vesna-sprite.webp"
+  ]
+}

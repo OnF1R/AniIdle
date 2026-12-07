@@ -1,0 +1,413 @@
+{
+  "schemaVersion": 1,
+  "id": "liora",
+  "name": "Лиора",
+  "version": 1,
+  "tags": [
+    "Портниха",
+    "support"
+  ],
+  "startsUnlocked": false,
+  "profile": {
+    "greetings": ["Я оставила в рукаве место для тайного кармана.", "Примерь ленту. Хочу увидеть цвет на солнце."],
+    "profession": "Портниха",
+    "description": "Снимает мерки с закрытыми глазами. Шила траурные плащи и мечтает сшить одежду для праздника.",
+    "personality": "Снимает мерки с закрытыми глазами. Шила траурные плащи и мечтает сшить одежду для праздника.",
+    "interests": [
+      "узоры старых семей"
+    ],
+    "story": "Я столько лет выбирала ткань, на которой не видно слёз. А теперь Руда заказала праздничный флаг.",
+    "giftReaction": "Подожди, я положу это в самый красивый карман."
+  },
+  "materials": {
+    "portrait": "content/assets/liora.webp",
+    "thumbnail": "content/assets/liora-thumb.webp",
+    "emotions": {
+      "smile": "content/assets/liora-smile.webp"
+    },
+    "sprite": "content/assets/liora-walk.webp",
+    "costumes": [
+      {
+        "id": "default",
+        "name": "Повседневный",
+        "texture": "content/assets/liora-walk.webp"
+      },
+      {
+        "id": "festival",
+        "name": "Вечер фонарей",
+        "texture": "content/assets/liora-festival.webp"
+      }
+    ],
+    "sources": [
+      {
+        "path": "content/assets/liora.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/liora-thumb.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/liora-smile.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/liora-walk.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      },
+      {
+        "path": "content/assets/liora-festival.webp",
+        "source": "OpenAI ImageGen, создано для AniIdle",
+        "license": "Условия OpenAI для созданных материалов",
+        "attribution": "AniIdle"
+      }
+    ]
+  },
+  "combat": {
+    "role": "support",
+    "element": "dew",
+    "skillName": "Влага в нити",
+    "stats": {
+      "hp": 36,
+      "attack": 4,
+      "defense": 3
+    },
+    "growth": {
+      "hp": 3,
+      "attack": 1
+    },
+    "abilities": [
+      "guard"
+    ],
+    "equipmentSlots": [
+      "weapon",
+      "accessory"
+    ]
+  },
+  "settlement": {
+    "job": "tailor",
+    "venues": [
+      "atelier"
+    ],
+    "effects": []
+  },
+  "unlock": {
+    "conditions": [
+      {
+        "type": "flag",
+        "id": "chapter.1.woods_cleared",
+        "value": true
+      },
+      {
+        "type": "building",
+        "id": "atelier",
+        "level": 1
+      }
+    ]
+  },
+  "gifts": [
+    "gift.sweet_roll"
+  ],
+  "scenes": [
+    {
+      "id": "scene.liora.1",
+      "title": "Изнанка",
+      "characterId": "liora",
+      "minFriendship": 0,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "liora",
+          "text": "Подкладка этого плаща сшита из карт. Вот чей-то огород, а это — целая площадь, выведенная синим швом.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "liora",
+          "text": "Заказчица боялась, что дорога забудет её раньше, чем она вернётся. Какой кусочек оставим снаружи?",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Вышить ворота",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "liora",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Показать сад",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "liora",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "liora",
+          "emotion": "smile",
+          "text": "С порога сразу понятно, куда тебя ждут. Хороший крой.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "liora",
+          "emotion": "smile",
+          "text": "Зелёный шёлк едва шевелится под пальцем. Даже туман такой лист не спрячет.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.liora.2",
+      "title": "Петля для письма",
+      "characterId": "liora",
+      "minFriendship": 4,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "liora",
+          "text": "У старого почтальона дрожат пальцы. Пуговица стала для него сложнее горного перевала.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "liora",
+          "text": "Я придумала застёжку, но хочу, чтобы она выглядела как украшение. Как у праздничного мундира.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Свернуть шнур ракушкой",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "liora",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Загнуть медную веточку",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "liora",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "liora",
+          "emotion": "smile",
+          "text": "Лиора пришивает ракушку у сердца. Теперь письмо можно достать одной рукой.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "liora",
+          "emotion": "smile",
+          "text": "Она обматывает проволоку шёлком. Почтальон застёгивает плащ с первого раза.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.liora.3",
+      "title": "Мерка света",
+      "characterId": "liora",
+      "minFriendship": 10,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "liora",
+          "text": "Я столько лет выбирала ткань, на которой не видно слёз. А теперь Руда заказала праздничный флаг.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "liora",
+          "text": "Как выглядит радость, когда её надо отрезать от рулона? Подержи на просвет.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Выбрать тёплую охру",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "liora",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Сшить из лоскутов",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "liora",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "liora",
+          "emotion": "smile",
+          "text": "Лиора щурится. Через охру весь посёлок кажется домом с зажжённой лампой.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "liora",
+          "emotion": "smile",
+          "text": "На ветру вышивки жителей складываются в один рисунок.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    },
+    {
+      "id": "scene.liora.4",
+      "title": "Две нити",
+      "characterId": "liora",
+      "minFriendship": 16,
+      "entry": "begin",
+      "nodes": [
+        {
+          "id": "begin",
+          "type": "say",
+          "speaker": "liora",
+          "text": "Осталась узкая лента — ровно на два запястья. У нас так провожали в путь близких.",
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "type": "say",
+          "speaker": "liora",
+          "text": "Я хочу однажды завязать её и встретить человека до того, как лента обветшает.",
+          "next": "answer"
+        },
+        {
+          "id": "answer",
+          "type": "choice",
+          "options": [
+            {
+              "id": "together",
+              "text": "Протянуть запястье",
+              "next": "answer_a",
+              "effects": [
+                {
+                  "type": "romance",
+                  "characterId": "liora",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "id": "listen",
+              "text": "Сохранить ленту для путешественников",
+              "next": "answer_b",
+              "effects": [
+                {
+                  "type": "friendship",
+                  "characterId": "liora",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_a",
+          "type": "say",
+          "speaker": "liora",
+          "emotion": "smile",
+          "text": "Она завязывает два свободных узла. Ты можешь их снять, шепчет Лиора, и улыбается твоему ответу.",
+          "next": "finish"
+        },
+        {
+          "id": "answer_b",
+          "type": "say",
+          "speaker": "liora",
+          "emotion": "smile",
+          "text": "Лиора вешает ленту над дверью ателье. Теперь каждый уходящий касается её на счастье.",
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "type": "end"
+        }
+      ]
+    }
+  ]
+}

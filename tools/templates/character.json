@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "character.newcomer",
+  "version": 1,
+  "name": "Новый персонаж",
+  "tags": ["support"],
+  "profile": {
+    "personality": "",
+    "description": "",
+    "interests": [],
+    "story": ""
+  },
+  "materials": {
+    "portrait": "content/assets/newcomer-portrait.webp",
+    "emotions": {},
+    "sprite": "content/assets/newcomer-sprite.webp",
+    "costumes": [],
+    "sources": []
+  },
+  "combat": {
+    "role": "support",
+    "stats": {"hp": 100, "attack": 10, "defense": 5},
+    "growth": {},
+    "abilities": ["heal"],
+    "equipmentSlots": ["weapon"]
+  },
+  "settlement": {
+    "job": "herbalist",
+    "venues": ["garden"],
+    "effects": []
+  },
+  "unlock": {"conditions": []},
+  "gifts": [],
+  "scenes": []
+}

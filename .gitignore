@@ -1,0 +1,11 @@
+node_modules/
+.npm-cache/
+/dist/*
+!/dist/AniIdle-debug.apk
+android/.gradle/
+android/app/build/
+android/local.properties
+android/build/
+/android/debug.keystore
+/workbench/release-cli-check/
+__pycache__/
