@@ -1,5 +1,9 @@
 extends RefCounted
 
+const HERO_GENDERS := ["unspecified","female","male"]
+const HERO_HAIR := ["short","long"]
+const HERO_COLORS := ["amber","moss","dusk"]
+
 var world: Dictionary
 var profiles: Dictionary = {}
 var state: Dictionary
@@ -15,7 +19,8 @@ func _init(path := "user://aniidle.json", now: int = -1):
 	if FileAccess.file_exists(save_path):
 		var raw = read_json(save_path)
 		if validate(raw):
-			state = raw
+			state = with_new_profiles(raw)
+			normalize_hero_setup()
 		else:
 			error = "Сохранение не читается. Исходный файл не изменён."
 
@@ -29,13 +34,41 @@ func unix() -> int:
 	return int(Time.get_unix_time_from_system())
 
 func fresh(now: int) -> Dictionary:
-	var s := {"version":world.saveVersion,"chapter":world.startChapter,"hero":{"name":world.hero.name,"gender":"unspecified","appearance":{},"level":1,"experience":0,"totalExperience":0,"developmentPoints":0,"developmentChoices":[]},"resources":world.resources.duplicate(),"inventory":{},"equipment":{"weapon":null,"armor":null,"accessory":null,"talisman":null},"buildings":{},"party":["hero"],"characters":{},"flags":{},"sceneProgress":{},"expedition":null,"productionRemainders":{},"lastUtc":now,"pendingRewards":null}
+	var s := {"version":world.saveVersion,"created":false,"chapter":world.startChapter,"hero":{"name":world.hero.name,"gender":"unspecified","appearance":{},"level":1,"experience":0,"totalExperience":0,"developmentPoints":0,"developmentChoices":[]},"resources":world.resources.duplicate(),"inventory":{},"equipment":{"weapon":null,"armor":null,"accessory":null,"talisman":null},"buildings":{},"party":["hero"],"characters":{},"flags":{},"sceneProgress":{},"expedition":null,"productionRemainders":{},"lastUtc":now,"pendingRewards":null}
 	for b in world.buildings:
 		s.buildings[b.id] = {"built":b.get("startsBuilt",false),"level":1 if b.get("startsBuilt",false) else 0}
 	for id in profiles:
-		s.characters[id] = {"unlocked":profiles[id].get("startsUnlocked",false),"friendship":0,"romance":0,"readScenes":[],"decisions":{},"job":null,"level":1}
+		s.characters[id] = profile_defaults(id)
 	s.hero.merge(hero_stats(s),true)
 	return s
+
+func profile_defaults(id: String) -> Dictionary:
+	return {"unlocked":profiles[id].get("startsUnlocked",false),"friendship":0,"romance":0,"readScenes":[],"decisions":{},"job":null,"level":1}
+
+func with_new_profiles(s: Dictionary) -> Dictionary:
+	for id in profiles:
+		if not s.characters.has(id):
+			s.characters[id] = profile_defaults(id)
+	return s
+
+func normalize_hero_setup() -> void:
+	# Old native saves have no creation marker and must resume, not restart.
+	if not state.get("created") is bool:
+		state.created = true
+
+func configure_hero(name: String, gender: String, hair: String, color: String) -> bool:
+	var clean := name.strip_edges()
+	if clean.is_empty() or clean.length() > 32 or gender not in HERO_GENDERS or hair not in HERO_HAIR or color not in HERO_COLORS:
+		return false
+	if not state.created:
+		state.lastUtc = unix()
+	state.created = true
+	state.hero.name = clean
+	state.hero.gender = gender
+	var look: Dictionary = state.hero.get("appearance",{}) if state.hero.get("appearance") is Dictionary else {}
+	look.merge({"hair":hair,"color":color},true)
+	state.hero.appearance = look
+	return true
 
 func validate(s: Variant) -> bool:
 	if not s is Dictionary or s.get("version") != world.saveVersion:
@@ -54,14 +87,20 @@ func validate(s: Variant) -> bool:
 		for amount in s[key].values():
 			if (not amount is float and not amount is int) or not is_finite(float(amount)) or amount < 0:
 				return false
-	for id in profiles:
-		var p = s.characters.get(id)
+	for p in s.characters.values():
 		if not p is Dictionary or not p.get("readScenes") is Array or not p.get("decisions") is Dictionary:
 			return false
 	for b in world.buildings:
 		var p = s.buildings.get(b.id)
 		if not p is Dictionary or not p.get("built") is bool or int(p.get("level",-1)) < 0:
 			return false
+	if s.has("offlineReport"):
+		var report = s.offlineReport
+		if not report is Dictionary or not report.get("resources") is Dictionary or not report.get("items") is Dictionary or not report.get("ready") is bool:
+			return false
+		for field in ["elapsed","credited","banked"]:
+			if typeof(report.get(field)) not in [TYPE_INT,TYPE_FLOAT]:
+				return false
 	var run = s.get("expedition")
 	if run != null and (not run is Dictionary or lookup(world.routes,run.get("routeId")).is_empty() or not run.get("battle") is Dictionary or not run.get("party") is Array):
 		return false
@@ -84,7 +123,8 @@ func import_text(value: String) -> bool:
 	if parser.parse(value) != OK or not validate(parser.data):
 		return false
 	var prior := state
-	state = parser.data
+	state = with_new_profiles(parser.data)
+	normalize_hero_setup()
 	state.hero.merge(hero_stats(state),true)
 	if not save():
 		state = prior
@@ -316,6 +356,7 @@ func battle(route: Dictionary) -> Dictionary:
 		if live.is_empty() or hp <= 0:
 			break
 		var attacks := []
+		var cues := []
 		for f in live:
 			if hp <= 0:
 				break
@@ -332,6 +373,7 @@ func battle(route: Dictionary) -> Dictionary:
 				if hp <= 0 or f.get("element") == null:
 					continue
 				marks[f.element] = true
+				cues.append({"type":"mark","actor":f.id,"element":f.element})
 				for reaction in world.combat.reactions:
 					if hp <= 0 or reacted.has(reaction.id) or not reaction.elements.all(func(e): return marks.has(e)):
 						continue
@@ -347,13 +389,20 @@ func battle(route: Dictionary) -> Dictionary:
 			for f in live:
 				if float(f.hp)/f.maxHp < float(target.hp)/target.maxHp:
 					target = f
-			if turn % 2 == 0 and live.any(func(f): return "heal" in f.abilities):
-				target.hp = minf(target.maxHp,target.hp+6)
-			var guard := 2 if live.any(func(f): return "guard" in f.abilities) else 0
+			var healers := live.filter(func(f): return "heal" in f.abilities)
+			if turn % 2 == 0 and not healers.is_empty():
+				var healed := mini(6,int(target.maxHp-target.hp))
+				target.hp += healed
+				if healed > 0:
+					cues.append({"type":"heal","actor":healers[0].id,"target":target.id,"amount":healed})
+			var guards := live.filter(func(f): return "guard" in f.abilities)
+			var guard := 0 if guards.is_empty() else 2
+			if guard > 0:
+				cues.append({"type":"guard","actor":guards[0].id,"target":target.id})
 			var damage := mini(int(target.hp),maxi(1,int(enemy.get("attack",1))-int(target.defense)-guard))
 			target.hp -= damage
 			hit = {"target":target.id,"damage":damage}
-		log.append({"round":turn,"attacks":attacks,"enemyHp":hp,"partyHp":troops.map(func(f): return {"id":f.id,"hp":f.hp}),"incoming":hit})
+		log.append({"round":turn,"attacks":attacks,"enemyHp":hp,"partyHp":troops.map(func(f): return {"id":f.id,"hp":f.hp}),"incoming":hit,"cues":cues})
 	return {"won":hp<=0,"rounds":log.size(),"enemyHp":hp,"enemyMaxHp":enemy.hp,"party":troops,"log":log}
 
 func clear_key(route: Dictionary) -> String:
@@ -362,9 +411,15 @@ func clear_key(route: Dictionary) -> String:
 func route_open(route: Dictionary) -> bool:
 	return route.get("requires",[]).all(func(flag): return state.flags.get(flag,false))
 
+func mastered(route: Dictionary) -> bool:
+	return state.flags.get(clear_key(route),false)
+
+func preview_reward(route: Dictionary) -> Dictionary:
+	return normalized(route.rewards.get("repeat",route.get("repeatRewards",route.rewards)) if mastered(route) else route.rewards.get("first",route.rewards))
+
 func start_run(id: String, repeat := false) -> bool:
 	var route := lookup(world.routes,id)
-	if route.is_empty() or not route_open(route) or (state.expedition != null and not state.expedition.rewardClaimed):
+	if route.is_empty() or not route_open(route) or (repeat and not mastered(route)) or (state.expedition != null and not state.expedition.rewardClaimed):
 		return false
 	state.expedition = {"routeId":id,"party":state.party.duplicate(),"remainingSeconds":route.durationSeconds,"ready":false,"rewardClaimed":false,"firstClear":not state.flags.get(clear_key(route),false),"accumulatedRewards":{"resources":{},"items":{}},"bankedRuns":0,"autoRepeat":repeat,"battle":battle(route)}
 	return true
@@ -388,9 +443,9 @@ func claim() -> bool:
 	if run == null or run.rewardClaimed or not run.ready and run.bankedRuns < 1:
 		return false
 	var route := lookup(world.routes,run.routeId)
-	var won: bool = run.battle.won
 	var first: bool = run.firstClear
 	var banked: bool = run.bankedRuns > 0
+	var won: bool = banked or run.battle.won
 	var count := int(run.bankedRuns) if banked else 1
 	var repeat_xp := int(route.get("repeatExperience",maxi(1,floori(float(route.get("experienceReward",15))/4))))
 	var reward: Dictionary
@@ -418,16 +473,17 @@ func claim() -> bool:
 			state.chapter = route.chapterComplete
 			state.flags["ending.lighthouse_lit" if state.chapter == "chapter.1.complete" else state.chapter] = true
 	run.rewardClaimed = true
-	state.pendingRewards = {"routeId":route.id,"won":won,"battle":run.battle,"completedRuns":count,"experience":gain,"rewards":bundle}
+	state.pendingRewards = {"routeId":route.id,"won":won,"battle":run.get("bankedBattle",{}) if banked else run.battle,"completedRuns":count,"experience":gain,"rewards":bundle}
 	unlock()
-	if won and run.autoRepeat:
-		if first:
-			start_run(route.id,true)
-		elif banked:
-			run.rewardClaimed = false
-			run.ready = false
-			run.bankedRuns = 0
-			run.accumulatedRewards = {"resources":{},"items":{}}
+	if banked:
+		# The bank is older than the current battle; claim it without consuming that battle.
+		run.rewardClaimed = false
+		run.bankedRuns = 0
+		run.accumulatedRewards = {"resources":{},"items":{}}
+		run.erase("bankedBattle")
+	elif won and first and run.autoRepeat:
+		# Honor an in-flight plan saved by the old UI after the first clear.
+		start_run(route.id,true)
 	return true
 
 func factor(b: Dictionary) -> float:
@@ -501,6 +557,39 @@ func production(seconds: int) -> void:
 						put(state.inventory,id,-sold)
 						put(state.resources,"coin",sold*int(b.get("salesValue",{}).get(id,0)),world.storage.capacity)
 
+func return_from_absence(now: int) -> bool:
+	var elapsed := now-int(state.lastUtc)
+	if elapsed < 60 or not state.created or not error.is_empty():
+		return false
+	var before := state.duplicate(true)
+	var resources_before: Dictionary = state.resources.duplicate()
+	var inventory_before: Dictionary = state.inventory.duplicate()
+	if not advance(now):
+		return false
+	var prior = state.get("offlineReport",{})
+	var changes := prior.get("resources",{}) as Dictionary
+	var item_changes := prior.get("items",{}) as Dictionary
+	for key in state.resources:
+		changes[key] = changes.get(key,0) + state.resources[key] - resources_before.get(key,0)
+	for key in inventory_before.keys() + state.inventory.keys().filter(func(key): return not inventory_before.has(key)):
+		item_changes[key] = item_changes.get(key,0) + state.inventory.get(key,0) - inventory_before.get(key,0)
+	var run = state.expedition
+	state.offlineReport = {
+		"elapsed":int(prior.get("elapsed",0))+elapsed,
+		"credited":int(prior.get("credited",0))+mini(elapsed,int(world.storage.offlineCapSeconds)),
+		"resources":changes,"items":item_changes,
+		"banked":int(run.bankedRuns) if run != null and not run.rewardClaimed else 0,
+		"ready":run != null and not run.rewardClaimed and run.ready,
+	}
+	if save():
+		return true
+	state = before
+	return false
+
+func dismiss_absence() -> bool:
+	state.erase("offlineReport")
+	return true
+
 func advance(now: int) -> bool:
 	var elapsed := clampi(now-int(state.lastUtc),0,int(world.storage.offlineCapSeconds))
 	if elapsed <= 0:
@@ -520,8 +609,9 @@ func advance(now: int) -> bool:
 			if run.remainingSeconds == 0:
 				var route := lookup(world.routes,run.routeId)
 				if run.autoRepeat and not run.firstClear and run.battle.won:
-					add_bundle(run.accumulatedRewards,route.get("repeatRewards",route.rewards.get("repeat",route.rewards)))
+					add_bundle(run.accumulatedRewards,route.rewards.get("repeat",route.get("repeatRewards",route.rewards)))
 					run.bankedRuns += 1
+					run.bankedBattle = run.battle
 					run.remainingSeconds = route.durationSeconds
 					run.battle = battle(route)
 				else:

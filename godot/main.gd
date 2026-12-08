@@ -8,6 +8,7 @@ const PAPER := Color("#f6e8d1")
 const GOLD := Color("#e9bf7c")
 const SOFT := Color("#bcb0cb")
 const STEP := 390.0
+const HERO_HUE = preload("res://hero_hue.gdshader")
 const SITES := ["Пост дозора", "Ателье", "Кузница", "Тихий сад", "Дом у дороги", "Кафе у дороги", "Лавка Ивы"]
 const SITE_X := [0.06, 0.19, 0.315, 0.435, 0.55, 0.74, 0.92]
 
@@ -24,32 +25,51 @@ var site := 5
 var pan_start := Vector2.ZERO
 var swiping := false
 var mode := "town"
-var notice := ""
+var replay_turn := 0
 
 func _ready() -> void:
-	if game.advance(game.unix()):
+	if not game.state.created and game.error.is_empty():
+		show_appearance(true)
+		return
+	var now: int = game.unix()
+	if now-int(game.state.lastUtc) >= 60:
+		game.return_from_absence(now)
+	elif game.advance(now):
 		game.save()
-	show_town()
+	if game.state.has("offlineReport"):
+		show_offline()
+	else:
+		show_town()
 
 func _process(delta: float) -> void:
+	if not game.state.created:
+		return
 	poll += delta
 	if poll < 1:
 		return
 	poll = 0.0
-	var was_ready: bool = game.state.expedition != null and game.state.expedition.ready
-	if game.advance(game.unix()):
+	var was_ready := can_claim()
+	var now: int = game.unix()
+	if now-int(game.state.lastUtc) >= 60:
+		if game.return_from_absence(now):
+			show_offline()
+		return
+	if game.advance(now):
 		game.save()
 	if mode == "expedition":
-		var run = game.state.expedition
-		if run != null and not was_ready and run.ready:
+		if can_claim() != was_ready:
 			show_expedition()
 		elif is_instance_valid(timer_line):
 			timer_line.text = remaining_text()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+	if not is_node_ready() or not game.state.created:
+		return
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		show_town()
+	elif what == NOTIFICATION_APPLICATION_RESUMED and game.return_from_absence(game.unix()):
+		show_offline()
 
 func clear(kind: String) -> void:
 	if camera_tween and camera_tween.is_valid():
@@ -146,12 +166,12 @@ func header(section: String) -> void:
 func navigation(selected: String) -> void:
 	panel(Rect2(10, 758, 370, 66), Color("#181323"), Color("#5b4761"), 22)
 	var names := ["Улица", "Жители", "Карта", "Герой"]
-	var icons := ["nav-town", "nav-people", "nav-map", "traveler-face"]
+	var icons := ["nav-town", "nav-people", "nav-map", hero_sprite(hero_look(), "face")]
 	var actions: Array[Callable] = [show_town, show_residents, show_expedition, show_hero]
 	for i in names.size():
 		var x := 16.0 + i * 91
-		button("", Rect2(x, 765, 87, 52), actions[i], names[i] == selected)
-		art(icons[i], Rect2(x+34, 769, 19, 20), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		button("", Rect2(x, 758, 87, 66), actions[i], names[i] == selected)
+		art(icons[i], Rect2(x+34, 767, 19, 20), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 		word(names[i], Rect2(x+4, 791, 79, 20), 11, INK if names[i] == selected else PAPER, HORIZONTAL_ALIGNMENT_CENTER)
 
 func camera_x() -> float:
@@ -180,7 +200,7 @@ func inspect_site() -> void:
 	match site:
 		0: show_expedition()
 		4: show_hero()
-		5,6: show_character("iva")
+		6: show_character("iva")
 		_: show_building()
 
 func show_town() -> void:
@@ -197,20 +217,51 @@ func show_town() -> void:
 	veil(Rect2(0, 464, 390, 157), PackedFloat32Array([0.0, 0.57, 1.0]), PackedColorArray([Color(0.071, 0.063, 0.118, 0), INK, INK]))
 	header("Улица фонарей")
 	word("ВЕЧЕР   /   ПЕРВАЯ ГЛАВА", Rect2(23, 112, 340, 23), 11, SOFT)
-	button("‹", Rect2(16, 402, 48, 57), func() -> void: turn_site(-1))
-	button("›", Rect2(326, 402, 48, 57), func() -> void: turn_site(1))
-	mark = button("◆  " + SITES[site], Rect2(77, 478, 236, 49), inspect_site)
+	button("‹", Rect2(13, 397, 66, 66), func() -> void: turn_site(-1))
+	button("›", Rect2(311, 397, 66, 66), func() -> void: turn_site(1))
+	mark = button("◆  " + SITES[site], Rect2(77, 464, 236, 66), inspect_site)
 	word("Листай улицу или нажми на вывеску", Rect2(16, 531, 358, 27), 13, SOFT, HORIZONTAL_ALIGNMENT_CENTER)
 	panel(Rect2(17, 570, 356, 170), Color("#1d172b"), Color("#5b4761"))
-	art("iva-thumb", Rect2(29, 585, 69, 69))
-	word("ВСТРЕЧА  /  ИВА", Rect2(112, 583, 241, 23), 12, GOLD)
-	word("Сад на обороте карты", Rect2(112, 612, 246, 40), 19)
-	if not notice.is_empty():
-		word(notice, Rect2(29, 656, 332, 21), 12, SOFT)
-		notice = ""
-	button("Поговорить с Ивой  ›", Rect2(29, 680, 332, 47), show_first_iva, true)
+	var goal := town_goal()
+	art(goal.icon,Rect2(29,581,62,62))
+	word(goal.kicker,Rect2(104,581,243,21),11,GOLD)
+	word(goal.title,Rect2(104,604,246,24),17)
+	word(goal.detail,Rect2(28,637,334,30),12,SOFT,HORIZONTAL_ALIGNMENT_LEFT,true)
+	button(goal.action,Rect2(29,671,332,66),goal.open,true)
 	button("Посёлок", Rect2(267, 101, 105, 46), show_buildings)
 	navigation("Улица")
+
+func town_goal() -> Dictionary:
+	if game.state.has("offlineReport"):
+		return {"icon":"nav-town","kicker":"С ВОЗВРАЩЕНИЕМ","title":"Пока тебя не было","detail":"Посмотри, что успел сделать посёлок.","action":"К сводке  ›","open":show_offline}
+	var iva: Dictionary = game.profiles.iva.scenes[0]
+	var progress: Dictionary = game.state.characters.iva
+	if not iva.id in progress.readScenes:
+		return {"icon":"iva-thumb","kicker":"ВСТРЕЧА  /  ИВА","title":"Сад на обороте карты","detail":"У Ивы есть идея, с чего начать.","action":"Поговорить с Ивой  ›","open":show_first_iva}
+	if game.state.expedition != null and not game.state.expedition.rewardClaimed and (not game.state.expedition.autoRepeat or game.state.expedition.bankedRuns > 0):
+		var run = game.state.expedition
+		return {"icon":"nav-map","kicker":"ОТРЯД","title":"Отряд вернулся" if run.ready or run.bankedRuns > 0 else "Отряд в пути","detail":"На карте видны время и добыча.","action":"К экспедиции  ›","open":show_expedition}
+	if not game.state.flags.get("chapter.1.road_cleared",false):
+		return {"icon":"nav-map","kicker":"ПЕРВАЯ ЭКСПЕДИЦИЯ","title":"Проверить старую дорогу","detail":"Первый трофей: оружие и материалы для посёлка.","action":"На старую дорогу  ›","open":show_route.bind(game.lookup(game.world.routes,"route.old_road"))}
+	if game.state.equipment.weapon == null and game.state.inventory.get("gear.rusty_sword",0) > 0:
+		return {"icon":"gear-blade","kicker":"СНАРЯЖЕНИЕ","title":"Меч из первой экспедиции","detail":"Сравни атаку и посмотри, как изменится герой.","action":"Выбрать оружие  ›","open":show_slot.bind("weapon")}
+	if not game.state.buildings.garden.built:
+		return building_goal("garden","Тихий сад","Травы для кафе и подарков.")
+	if not game.state.buildings.cafe.built:
+		return building_goal("cafe","Кафе у дороги","Восстанови кафе, чтобы познакомиться с Мирой.")
+	var mira: Dictionary = game.profiles.mira.scenes[0]
+	if not mira.id in game.state.characters.mira.readScenes:
+		return {"icon":"mira-thumb","kicker":"НОВАЯ ЖИТЕЛЬНИЦА","title":"Мира ждёт в кафе","detail":"Открой её первую историю: «Заказ у окна».","action":"Поговорить с Мирой  ›","open":show_character.bind("mira")}
+	return {"icon":"nav-map","kicker":"СЛЕДУЮЩИЙ ВЫБОР","title":"Найдём следующий маршрут?","detail":"Лес даёт травы, лесопилка — руду для снаряжения.","action":"Открыть карту  ›","open":show_expedition}
+
+func building_goal(id: String, title: String, detail: String) -> Dictionary:
+	var building: Dictionary = game.lookup(game.world.buildings,id)
+	var available: bool = game.can_spend(building.cost)
+	return {"icon":"nav-town","kicker":"ПОСЁЛОК","title":title,"detail":detail if available else "Не хватает ресурсов. Старая дорога приносит монеты и дерево.","action":"К зданию  ›" if available else "К маршрутам  ›","open":open_building.bind(id) if available else show_expedition}
+
+func open_building(id: String) -> void:
+	site = SITE_IDS.find(id)
+	show_building()
 
 const SITE_IDS := ["expedition_post","atelier","smithy","garden","home","cafe","herbalist"]
 const RESOURCE_NAMES := {"coin":"монеты","wood":"дерево","herb":"травы","stone":"камень","ore":"руда","cloth":"ткань"}
@@ -256,7 +307,7 @@ func list_text(list: VBoxContainer,title: String, detail := "") -> void:
 	list.add_child(row)
 
 func list_button(list: VBoxContainer,title: String,action: Callable,enabled := true,strong := false) -> Button:
-	var n := button(title,Rect2(0,0,350,55),action,strong)
+	var n := button(title,Rect2(0,0,350,64),action,strong)
 	page.remove_child(n)
 	n.custom_minimum_size.y = 56
 	n.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -346,7 +397,7 @@ func render_story() -> void:
 	portrait.modulate.a = 0.85
 	create_tween().tween_property(portrait,"modulate:a",1.0,0.19)
 	veil(Rect2(0,350,390,494),PackedFloat32Array([0.0,0.72,1.0]),PackedColorArray([Color(0.071,0.063,0.118,0),INK,INK]))
-	button("‹",Rect2(18,30,48,48),show_character.bind(p.id))
+	button("‹",Rect2(12,21,64,64),show_character.bind(p.id))
 	word("ИСТОРИЯ  /  " + p.name.to_upper(),Rect2(81,37,291,35),13,GOLD)
 	panel(Rect2(16,485,358,336),Color("#1c1629"),Color("#8a644c"),23)
 	word(current_scene.title,Rect2(31,506,320,27),13,GOLD)
@@ -388,6 +439,8 @@ func show_building() -> void:
 	list_button(list,"‹ Ко всем зданиям",show_buildings)
 	list_text(list,"На складе",cost_text(game.state.resources))
 	if p.built:
+		if id == "cafe" and game.state.characters.get("mira",{}).get("unlocked",false):
+			list_button(list,"Поговорить с Мирой  ›",show_character.bind("mira"),true,true)
 		list_text(list,"Уровень %d" % int(p.level))
 		if p.get("upgrade") != null:
 			list_text(list,"Улучшение · осталось %d с" % ceili(p.upgrade.remainingSeconds))
@@ -407,7 +460,12 @@ func show_hero() -> void:
 	clear("hero")
 	header(game.state.hero.name)
 	var weapon = game.state.equipment.weapon
-	art("traveler-face",Rect2(16,130,165,172))
+	var look := hero_look()
+	var portrait := art(hero_sprite(look),Rect2(16,130,165,172),TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	color_hero(portrait,look.get("color","amber"))
+	var accessory = game.state.equipment.accessory
+	if accessory != null and GEAR_ICONS.has(accessory):
+		art(GEAR_ICONS[accessory],Rect2(42,199,50,53),TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 	if weapon != null:
 		art(GEAR_ICONS.get(weapon,"gear-blade"),Rect2(110,222,70,72),TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 	var h: Dictionary = game.state.hero
@@ -423,23 +481,60 @@ func show_hero() -> void:
 		list_text(list,"Очки развития: %d" % int(h.developmentPoints))
 		for choice in game.world.hero.developmentChoices:
 			list_button(list,choice.name,func(): commit(game.train.bind(choice.id),show_hero))
-	list_button(list,"Сменить имя",show_name)
+	list_button(list,"Имя и облик",show_appearance.bind(false))
 	list_button(list,"Сохранение · экспорт / импорт",show_save)
 	navigation("Герой")
 
-func show_name() -> void:
-	clear("name")
-	header("Имя героя")
+func hero_look() -> Dictionary:
+	var look = game.state.hero.get("appearance")
+	return look if look is Dictionary else {}
+
+func hero_sprite(look: Dictionary, variant := "walk") -> String:
+	var key := "weaver" if look.get("hair") == "long" else "traveler"
+	return key + "-" + ("festival" if variant == "walk" and look.get("costume") == "festival" else variant)
+
+func color_hero(portrait: TextureRect, color: String) -> void:
+	var hue := ShaderMaterial.new()
+	hue.shader = HERO_HUE
+	hue.set_shader_parameter("angle",deg_to_rad({"moss":34.0,"dusk":-26.0}.get(color,0.0)))
+	portrait.material = hue
+
+func appearance_option(title: String, labels: Array[String], index: int, y: float) -> OptionButton:
+	word(title,Rect2(22,y,122,44),15,GOLD)
+	var field := OptionButton.new()
+	for label in labels:
+		field.add_item(label)
+	field.select(maxi(index,0))
+	place(field,Rect2(155,y,213,44))
+	return field
+
+func show_appearance(first: bool) -> void:
+	clear("appearance")
+	header("Прибытие" if first else "Облик героя")
+	var look := hero_look()
 	var entry := LineEdit.new()
-	entry.text = game.state.hero.name
-	entry.max_length = 30
-	place(entry,Rect2(16,163,358,54))
-	button("Записать",Rect2(16,245,358,54),func(): commit(func(): 
-		var value := entry.text.strip_edges()
-		if value.is_empty(): return false
-		game.state.hero.name = value
-		return true,show_hero),true)
-	navigation("Герой")
+	entry.text = "" if first else game.state.hero.name
+	entry.placeholder_text = "Имя героя"
+	entry.max_length = 32
+	place(entry,Rect2(22,386,346,48))
+	var gender := appearance_option("Обращение",["По имени","Путница","Путник"],Game.HERO_GENDERS.find(game.state.hero.get("gender")),454)
+	var hair := appearance_option("Волосы",["Короткие","Длинные"],Game.HERO_HAIR.find(look.get("hair")),505)
+	var color := appearance_option("Цвет",["Янтарь","Мох","Сумерки"],Game.HERO_COLORS.find(look.get("color")),556)
+	var portrait := art(hero_sprite(look),Rect2(68,118,254,248),TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	color_hero(portrait,Game.HERO_COLORS[color.selected])
+	var preview := func(_index: int):
+		var next := look.duplicate()
+		next.hair = Game.HERO_HAIR[hair.selected]
+		portrait.texture = load(ASSETS+hero_sprite(next)+".webp")
+		color_hero(portrait,Game.HERO_COLORS[color.selected])
+	hair.item_selected.connect(preview)
+	color.item_selected.connect(preview)
+	var confirm := button("Войти в деревню" if first else "Сохранить",Rect2(22,632,346,50),func():
+		commit(func(): return game.configure_hero(entry.text,Game.HERO_GENDERS[gender.selected],Game.HERO_HAIR[hair.selected],Game.HERO_COLORS[color.selected]),show_town if first else show_hero),true)
+	confirm.disabled = entry.text.strip_edges().is_empty()
+	entry.text_changed.connect(func(value): confirm.disabled = value.strip_edges().is_empty())
+	if not first:
+		navigation("Герой")
 
 func show_slot(slot: String) -> void:
 	clear("slot")
@@ -451,6 +546,34 @@ func show_slot(slot: String) -> void:
 		if item.kind == "gear" and item.slot == slot and game.state.inventory.get(item.id,0) > 0:
 			list_button(list,"%s  ·  атака %d / защита %d" % [item.name,int(item.get("attack",0)),int(item.get("defense",0))],func(): commit(game.equip.bind(slot,item.id),show_hero),true,true)
 	navigation("Герой")
+
+func signed_changes(changes: Dictionary) -> String:
+	var labels := PackedStringArray()
+	for id in changes:
+		var delta := int(changes[id])
+		if delta != 0:
+			labels.append("%s%d %s" % ["+" if delta > 0 else "",delta,name_of(id)])
+	return " · ".join(labels)
+
+func show_offline() -> void:
+	var report = game.state.get("offlineReport")
+	if report == null:
+		show_town()
+		return
+	clear("offline")
+	header("С возвращением")
+	var list := section_list(Rect2(16,157,358,488))
+	list_text(list,"Пока тебя не было","Учтено %d из %d мин." % [floori(float(report.credited)/60.0),floori(float(report.elapsed)/60.0)])
+	if report.credited < report.elapsed:
+		list_text(list,"Не больше 24 часов за одно отсутствие.")
+	var changes := signed_changes(report.resources)
+	var items := signed_changes(report.items)
+	list_text(list,"Посёлок",changes if changes != "" else "Без изменений ресурсов")
+	if items != "":
+		list_text(list,"Предметы",items)
+	if report.ready or report.banked > 0:
+		list_text(list,"Экспедиция","Награды выдаются на карте по возвращении отряда.")
+	button("Продолжить  ›",Rect2(19,674,352,66),func(): commit(game.dismiss_absence,show_town),true)
 
 func show_save() -> void:
 	clear("save")
@@ -473,6 +596,10 @@ func show_save() -> void:
 	,true)
 	navigation("Герой")
 
+func can_claim() -> bool:
+	var run = game.state.expedition
+	return run != null and not run.rewardClaimed and (run.ready or run.bankedRuns > 0)
+
 func remaining_text() -> String:
 	var run = game.state.expedition
 	if run == null:
@@ -491,14 +618,14 @@ func show_expedition() -> void:
 	timer_line = word(remaining_text(),Rect2(26,230,338,28),16,GOLD)
 	var list := section_list(Rect2(16,274,358,469))
 	var run = game.state.expedition
+	if game.state.pendingRewards != null:
+		list_button(list,"Последний отчёт",show_battle)
 	if run != null and not run.rewardClaimed:
 		list_text(list,game.lookup(game.world.routes,run.routeId).name)
 		list_button(list,"Взять награду",func(): commit(game.claim,show_battle),run.ready or run.bankedRuns>0,true)
 		if run.autoRepeat:
 			list_button(list,"Остановить автоповтор",func(): commit(func(): run.autoRepeat=false;return true,show_expedition))
 	else:
-		if game.state.pendingRewards != null:
-			list_button(list,"Последний отчёт",show_battle)
 		for area in game.world.areas:
 			list_text(list,area.name)
 			for route in game.world.routes:
@@ -506,19 +633,42 @@ func show_expedition() -> void:
 					list_button(list,route.name + (" · %d с" % int(route.durationSeconds)),show_route.bind(route),game.route_open(route))
 	navigation("Карта")
 
+func route_art(route: Dictionary, prefix: String) -> String:
+	# Original catalog has one illustration per area.
+	for i in range(game.world.areas.size()):
+		if game.world.areas[i].id == route.get("area"):
+			var key := "%s-%d" % [prefix,i]
+			if ResourceLoader.exists(ASSETS + key + ".webp"):
+				return key
+	return prefix + "-0"
+
+func bundle_text(bundle: Dictionary) -> String:
+	var reward := cost_text(bundle.get("resources",{}))
+	var items := cost_text(bundle.get("items",{}))
+	return reward + (" · " if reward != "" and items != "" else "") + items
+
 func show_route(route: Dictionary) -> void:
 	clear("route")
-	header(route.name)
-	var ids: Array = game.state.party
+	header("Подготовка")
+	art(route_art(route,"field"),Rect2(16,122,358,191))
+	art(route_art(route,"enemy"),Rect2(239,135,118,144),TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	var list := section_list(Rect2(16,324,358,420))
+	var veterans: bool = game.mastered(route)
 	var names := PackedStringArray()
-	for id in ids:
-		names.append(game.state.hero.name if id == "hero" else game.profiles[id].name)
-	art("field-0",Rect2(16,131,358,322))
-	var list := section_list(Rect2(16,470,358,273))
-	list_text(list,"В отряде: "+", ".join(names))
+	for id in game.state.party:
+		names.append(fighter_name(id))
+	list_text(list,route.name,"Время: %d с · Отряд: %s" % [int(route.durationSeconds),", ".join(names)])
+	var loot: Dictionary = game.preview_reward(route)
+	list_text(list,"За победу при повторе" if veterans else "За первую победу",bundle_text(loot))
 	list_button(list,"Отправить отряд",func(): commit(game.start_run.bind(route.id,false),show_expedition),true,true)
-	list_button(list,"Отправить с автоповтором",func(): commit(game.start_run.bind(route.id,true),show_expedition))
+	if veterans:
+		list_button(list,"Отправить с автоповтором",func(): commit(game.start_run.bind(route.id,true),show_expedition))
+	else:
+		list_text(list,"Автоповтор откроется после первой победы.")
 	navigation("Карта")
+
+func fighter_name(id: String) -> String:
+	return game.state.hero.name if id == "hero" else game.profiles.get(id,{}).get("name",id)
 
 func show_battle() -> void:
 	var r = game.state.pendingRewards
@@ -527,11 +677,60 @@ func show_battle() -> void:
 		return
 	clear("battle")
 	header("Победа" if r.won else "Отряд отступил")
-	art("field-0",Rect2(16,124,358,249))
-	art("enemy-0",Rect2(216,149,140,183),TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-	var list := section_list(Rect2(16,389,358,354))
-	list_text(list,"Награда уже на складе",cost_text(r.rewards.resources)+" "+cost_text(r.rewards.items))
-	list_text(list,"Опыт: %d  ·  Раунды: %d" % [int(r.experience),int(r.battle.rounds)])
-	for turn in r.battle.log:
-		list_text(list,"Раунд %d  ·  здоровье противника %d" % [int(turn.round),int(turn.enemyHp)])
+	var route: Dictionary = game.lookup(game.world.routes,r.routeId)
+	art(route_art(route,"field"),Rect2(16,124,358,215))
+	art(route_art(route,"enemy"),Rect2(216,149,140,165),TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	var list := section_list(Rect2(16,351,358,393))
+	list_text(list,route.get("name","Экспедиция"),"На складе: "+bundle_text(r.rewards))
+	var log: Array = r.battle.get("log",[])
+	list_text(list,"Опыт: %d  ·  Проходы: %d" % [int(r.experience),int(r.completedRuns)])
+	if not log.is_empty():
+		list_button(list,"Смотреть бой  ›",start_replay,true,true)
+	if not r.won:
+		list_text(list,"Попробуй с другим отрядом или оружием.","В неудачном походе экипировка не теряется. Добыть материалы можно на старой дороге.")
+		list_button(list,"К герою",show_hero)
+	list_button(list,"К экспедициям",show_expedition)
+	navigation("Карта")
+
+func start_replay() -> void:
+	replay_turn = 0
+	show_replay()
+
+func show_replay() -> void:
+	var result = game.state.pendingRewards
+	if result == null or replay_turn >= result.battle.get("log",[]).size():
+		show_battle()
+		return
+	clear("replay")
+	var route: Dictionary = game.lookup(game.world.routes,result.routeId)
+	var turn: Dictionary = result.battle.log[replay_turn]
+	header("Бой · раунд %d/%d" % [int(turn.round),int(result.battle.rounds)])
+	art(route_art(route,"field"),Rect2(16,119,358,278))
+	var foe := art(route_art(route,"enemy"),Rect2(218,136,140,176),TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	if not turn.attacks.is_empty():
+		var jump := create_tween().bind_node(page)
+		jump.tween_property(foe,"position:x",230.0,0.12)
+		jump.tween_property(foe,"position:x",218.0,0.15)
+	word("Противник   %d / %d" % [int(turn.enemyHp),int(result.battle.enemyMaxHp)],Rect2(26,142,182,32),15)
+	var i := 0
+	for fighter in turn.partyHp:
+		word("%s  ·  %d ОЗ" % [fighter_name(fighter.id),int(fighter.hp)],Rect2(26,193+i*31,180,28),14)
+		i += 1
+	var list := section_list(Rect2(16,412,358,244))
+	for attack in turn.attacks:
+		var action := ""
+		if attack.has("ability"):
+			action = " · " + ({"quick_strike":"Быстрый удар","warm_mist":"Тёплый туман"}.get(attack.ability,attack.ability))
+		list_text(list,"%s: −%d ОЗ%s" % [fighter_name(attack.actor),int(attack.damage),action])
+	for cue in turn.get("cues",[]):
+		match cue.type:
+			"mark": list_text(list,"%s: метка «%s»" % [fighter_name(cue.actor),{"dew":"роса","ember":"уголь"}.get(cue.element,cue.element)])
+			"heal": list_text(list,"%s лечит %s: +%d ОЗ" % [fighter_name(cue.actor),fighter_name(cue.target),int(cue.amount)])
+			"guard": list_text(list,"%s прикрывает %s" % [fighter_name(cue.actor),fighter_name(cue.target)])
+	if not turn.incoming.is_empty():
+		list_text(list,"%s получает −%d ОЗ" % [fighter_name(turn.incoming.target),int(turn.incoming.damage)])
+	button("Пропустить  ›",Rect2(19,674,352,66),show_battle,true)
+	var next := create_tween().bind_node(page)
+	next.tween_interval(1.6)
+	next.tween_callback(func(): replay_turn += 1;show_replay())
 	navigation("Карта")

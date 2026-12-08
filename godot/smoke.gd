@@ -30,6 +30,7 @@ func press(root_node: Node, title: String) -> void:
 func run() -> void:
 	DirAccess.remove_absolute(TEST_SAVE)
 	var model = Game.new(TEST_SAVE)
+	expect(model.configure_hero("Тест", "unspecified", "short", "amber"),"Configure first hero")
 	expect(model.profiles.size() == 6,"All six original profiles loaded")
 	expect(model.world.routes.size() == 10,"All ten original routes loaded")
 	expect(not model.start_run("route.fog_woods"),"Locked routes cannot start")
