@@ -5,6 +5,7 @@ const HERO_HAIR := ["short","long"]
 const HERO_COLORS := ["amber","moss","dusk"]
 
 var world: Dictionary
+var journal: Dictionary
 var profiles: Dictionary = {}
 var state: Dictionary
 var save_path: String
@@ -13,6 +14,8 @@ var error := ""
 func _init(path := "user://aniidle.json", now: int = -1):
 	save_path = path
 	world = read_json("res://world.json")
+	var notes = read_json("res://journal.json")
+	journal = notes if notes is Dictionary else {}
 	for id in read_json("res://content/index.json"):
 		profiles[id] = read_json("res://content/characters/%s.json" % id)
 	state = fresh(unix() if now == -1 else now)
@@ -249,6 +252,22 @@ func craft(id: String) -> bool:
 	put(state.inventory,item.itemId,item.get("amount",1))
 	return true
 
+func set_hero_costume(id: String) -> bool:
+	if id not in ["default","festival"] or (id == "festival" and not state.buildings.atelier.built):
+		return false
+	var look: Dictionary = state.hero.get("appearance",{}) if state.hero.get("appearance") is Dictionary else {}
+	look.costume = id
+	state.hero.appearance = look
+	return true
+
+func set_resident_costume(character_id: String,id: String) -> bool:
+	if not profiles.has(character_id) or not state.characters.get(character_id,{}).get("unlocked",false):
+		return false
+	if lookup(profiles[character_id].materials.get("costumes",[]),id).is_empty():
+		return false
+	state.characters[character_id].costume = id
+	return true
+
 func gift(id: String, item_id: String) -> bool:
 	var item := lookup(world.items,item_id)
 	if not state.characters.get(id,{}).get("unlocked",false) or item.get("kind") != "gift" or state.inventory.get(item_id,0) < 1:
@@ -414,6 +433,18 @@ func route_open(route: Dictionary) -> bool:
 func mastered(route: Dictionary) -> bool:
 	return state.flags.get(clear_key(route),false)
 
+func discovered_notes() -> Array[Dictionary]:
+	var notes: Array[Dictionary] = []
+	for route in world.routes:
+		if mastered(route) and journal.has(route.id):
+			notes.append({"route":route.name,"note":journal[route.id]})
+	return notes
+
+func report_note(report: Dictionary) -> Dictionary:
+	if report.get("firstVictory",false) == true and report.get("won",false) == true:
+		return journal.get(report.get("routeId"),{})
+	return {}
+
 func preview_reward(route: Dictionary) -> Dictionary:
 	return normalized(route.rewards.get("repeat",route.get("repeatRewards",route.rewards)) if mastered(route) else route.rewards.get("first",route.rewards))
 
@@ -473,7 +504,7 @@ func claim() -> bool:
 			state.chapter = route.chapterComplete
 			state.flags["ending.lighthouse_lit" if state.chapter == "chapter.1.complete" else state.chapter] = true
 	run.rewardClaimed = true
-	state.pendingRewards = {"routeId":route.id,"won":won,"battle":run.get("bankedBattle",{}) if banked else run.battle,"completedRuns":count,"experience":gain,"rewards":bundle}
+	state.pendingRewards = {"routeId":route.id,"won":won,"firstVictory":won and first and not banked,"battle":run.get("bankedBattle",{}) if banked else run.battle,"completedRuns":count,"experience":gain,"rewards":bundle}
 	unlock()
 	if banked:
 		# The bank is older than the current battle; claim it without consuming that battle.
