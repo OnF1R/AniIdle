@@ -1,0 +1,1229 @@
+{
+  "chapters": [
+    {
+      "id": "ridge",
+      "name": "Ветровой кряж",
+      "unlock": "chapter.1.complete",
+      "complete": "chapter.ridge.complete"
+    },
+    {
+      "id": "river",
+      "name": "Сады прилива",
+      "unlock": "chapter.ridge.complete",
+      "complete": "chapter.river.complete"
+    },
+    {
+      "id": "kiln",
+      "name": "Угольная дуга",
+      "unlock": "chapter.river.complete",
+      "complete": "chapter.kiln.complete"
+    },
+    {
+      "id": "roadlight",
+      "name": "Большая дорога",
+      "unlock": "chapter.kiln.complete",
+      "complete": "chapter.roadlight.complete"
+    }
+  ],
+  "areas": [
+    {
+      "id": "area.ridge",
+      "name": "Ветровой кряж",
+      "chapter": "chapter.ridge",
+      "artArea": 0
+    },
+    {
+      "id": "area.river",
+      "name": "Сады прилива",
+      "chapter": "chapter.river",
+      "artArea": 2
+    },
+    {
+      "id": "area.kiln",
+      "name": "Угольная дуга",
+      "chapter": "chapter.kiln",
+      "artArea": 1
+    },
+    {
+      "id": "area.roadlight",
+      "name": "Большая дорога",
+      "chapter": "chapter.roadlight",
+      "artArea": 0
+    }
+  ],
+  "routes": [
+    {
+      "id": "route.ridge.relay",
+      "area": "area.ridge",
+      "name": "Сорванный колокол",
+      "durationSeconds": 1020,
+      "requires": [
+        "chapter.1.complete"
+      ],
+      "mechanic": "rush",
+      "enemy": {
+        "hp": 76,
+        "attack": 11,
+        "defense": 2
+      },
+      "experienceReward": 320,
+      "repeatExperience": 65,
+      "rewards": {
+        "resources": {
+          "coin": 220,
+          "wood": 10,
+          "ore": 6,
+          "stone": 9
+        },
+        "items": {
+          "gift.moon_tea": 2
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 55,
+          "wood": 2,
+          "ore": 1,
+          "stone": 2
+        }
+      }
+    },
+    {
+      "id": "route.ridge.pinery",
+      "area": "area.ridge",
+      "name": "Сосны без верхушек",
+      "durationSeconds": 1200,
+      "requires": [
+        "route.clear.route.ridge.relay"
+      ],
+      "mechanic": "armor",
+      "enemy": {
+        "hp": 85,
+        "attack": 12,
+        "defense": 7
+      },
+      "experienceReward": 366,
+      "repeatExperience": 71,
+      "rewards": {
+        "resources": {
+          "coin": 262,
+          "wood": 10,
+          "ore": 6,
+          "stone": 9,
+          "herb": 16,
+          "cloth": 5
+        },
+        "items": {}
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 65,
+          "wood": 2,
+          "ore": 1,
+          "stone": 2,
+          "herb": 4,
+          "cloth": 1
+        }
+      }
+    },
+    {
+      "id": "route.ridge.shelter",
+      "area": "area.ridge",
+      "name": "Сушильня над обрывом",
+      "durationSeconds": 1440,
+      "requires": [
+        "route.clear.route.ridge.pinery"
+      ],
+      "mechanic": "reserve",
+      "enemy": {
+        "hp": 124,
+        "attack": 13,
+        "defense": 2
+      },
+      "experienceReward": 412,
+      "repeatExperience": 77,
+      "rewards": {
+        "resources": {
+          "coin": 304,
+          "wood": 10,
+          "ore": 6,
+          "stone": 9
+        },
+        "items": {
+          "gear.ridge_knife": 1
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 76,
+          "wood": 2,
+          "ore": 1,
+          "stone": 2
+        }
+      }
+    },
+    {
+      "id": "route.ridge.flags",
+      "area": "area.ridge",
+      "name": "Потерянные флажки",
+      "durationSeconds": 1140,
+      "requires": [
+        "route.clear.route.ridge.relay"
+      ],
+      "mechanic": "armor",
+      "enemy": {
+        "hp": 103,
+        "attack": 14,
+        "defense": 7
+      },
+      "experienceReward": 458,
+      "repeatExperience": 83,
+      "rewards": {
+        "resources": {
+          "coin": 346,
+          "wood": 10,
+          "ore": 6,
+          "stone": 9,
+          "herb": 16,
+          "cloth": 5
+        },
+        "items": {}
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 86,
+          "wood": 2,
+          "ore": 1,
+          "stone": 2,
+          "herb": 4,
+          "cloth": 1
+        }
+      }
+    },
+    {
+      "id": "route.ridge.rope",
+      "area": "area.ridge",
+      "name": "Верёвка для двоих",
+      "durationSeconds": 1380,
+      "requires": [
+        "route.clear.route.ridge.flags"
+      ],
+      "mechanic": "rush",
+      "enemy": {
+        "hp": 112,
+        "attack": 15,
+        "defense": 2
+      },
+      "experienceReward": 504,
+      "repeatExperience": 89,
+      "rewards": {
+        "resources": {
+          "coin": 388,
+          "wood": 10,
+          "ore": 6,
+          "stone": 9
+        },
+        "items": {
+          "gear.ridge_spear": 1
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 97,
+          "wood": 2,
+          "ore": 1,
+          "stone": 2
+        }
+      }
+    },
+    {
+      "id": "route.ridge.horn",
+      "area": "area.ridge",
+      "name": "Голос перевала",
+      "durationSeconds": 1860,
+      "requires": [
+        "chapter.1.complete"
+      ],
+      "mechanic": "storm",
+      "enemy": {
+        "hp": 141,
+        "attack": 23,
+        "defense": 2
+      },
+      "experienceReward": 550,
+      "repeatExperience": 95,
+      "rewards": {
+        "resources": {
+          "coin": 430,
+          "wood": 10,
+          "ore": 6,
+          "stone": 9
+        },
+        "items": {
+          "mat.beacon_shard": 1
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 107,
+          "wood": 2,
+          "ore": 1,
+          "stone": 2
+        }
+      },
+      "boss": true,
+      "requiresAny": [
+        "route.clear.route.ridge.shelter",
+        "route.clear.route.ridge.rope"
+      ],
+      "firstFlag": "chapter.ridge.complete",
+      "chapterComplete": "chapter.ridge.complete"
+    },
+    {
+      "id": "route.river.ferry",
+      "area": "area.river",
+      "name": "Паром без берега",
+      "durationSeconds": 1080,
+      "requires": [
+        "chapter.ridge.complete"
+      ],
+      "mechanic": "reserve",
+      "enemy": {
+        "hp": 140,
+        "attack": 16,
+        "defense": 4
+      },
+      "experienceReward": 580,
+      "repeatExperience": 110,
+      "rewards": {
+        "resources": {
+          "coin": 310,
+          "wood": 15,
+          "ore": 11,
+          "stone": 16
+        },
+        "items": {
+          "gift.moon_tea": 2
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 77,
+          "wood": 3,
+          "ore": 2,
+          "stone": 4
+        }
+      }
+    },
+    {
+      "id": "route.river.glass",
+      "area": "area.river",
+      "name": "Стеклянная отмель",
+      "durationSeconds": 1260,
+      "requires": [
+        "route.clear.route.river.ferry"
+      ],
+      "mechanic": "armor",
+      "enemy": {
+        "hp": 119,
+        "attack": 17,
+        "defense": 9
+      },
+      "experienceReward": 626,
+      "repeatExperience": 116,
+      "rewards": {
+        "resources": {
+          "coin": 352,
+          "wood": 15,
+          "ore": 11,
+          "stone": 16,
+          "herb": 24,
+          "cloth": 9
+        },
+        "items": {}
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 88,
+          "wood": 3,
+          "ore": 2,
+          "stone": 4,
+          "herb": 6,
+          "cloth": 2
+        }
+      }
+    },
+    {
+      "id": "route.river.sluice",
+      "area": "area.river",
+      "name": "Забытая заслонка",
+      "durationSeconds": 1440,
+      "requires": [
+        "route.clear.route.river.glass"
+      ],
+      "mechanic": "rush",
+      "enemy": {
+        "hp": 128,
+        "attack": 18,
+        "defense": 4
+      },
+      "experienceReward": 672,
+      "repeatExperience": 122,
+      "rewards": {
+        "resources": {
+          "coin": 394,
+          "wood": 15,
+          "ore": 11,
+          "stone": 16
+        },
+        "items": {
+          "gear.river_mail": 1
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 98,
+          "wood": 3,
+          "ore": 2,
+          "stone": 4
+        }
+      }
+    },
+    {
+      "id": "route.river.seed",
+      "area": "area.river",
+      "name": "Семена под илом",
+      "durationSeconds": 1200,
+      "requires": [
+        "route.clear.route.river.ferry"
+      ],
+      "mechanic": "reserve",
+      "enemy": {
+        "hp": 167,
+        "attack": 19,
+        "defense": 4
+      },
+      "experienceReward": 718,
+      "repeatExperience": 128,
+      "rewards": {
+        "resources": {
+          "coin": 436,
+          "wood": 15,
+          "ore": 11,
+          "stone": 16,
+          "herb": 24,
+          "cloth": 9
+        },
+        "items": {}
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 109,
+          "wood": 3,
+          "ore": 2,
+          "stone": 4,
+          "herb": 6,
+          "cloth": 2
+        }
+      }
+    },
+    {
+      "id": "route.river.mill",
+      "area": "area.river",
+      "name": "Мельница под водой",
+      "durationSeconds": 1500,
+      "requires": [
+        "route.clear.route.river.seed"
+      ],
+      "mechanic": "armor",
+      "enemy": {
+        "hp": 146,
+        "attack": 20,
+        "defense": 9
+      },
+      "experienceReward": 764,
+      "repeatExperience": 134,
+      "rewards": {
+        "resources": {
+          "coin": 478,
+          "wood": 15,
+          "ore": 11,
+          "stone": 16
+        },
+        "items": {
+          "gear.river_knot": 1
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 119,
+          "wood": 3,
+          "ore": 2,
+          "stone": 4
+        }
+      }
+    },
+    {
+      "id": "route.river.estuary",
+      "area": "area.river",
+      "name": "Сад на двух берегах",
+      "durationSeconds": 1920,
+      "requires": [
+        "chapter.ridge.complete"
+      ],
+      "mechanic": "storm",
+      "enemy": {
+        "hp": 175,
+        "attack": 28,
+        "defense": 4
+      },
+      "experienceReward": 810,
+      "repeatExperience": 140,
+      "rewards": {
+        "resources": {
+          "coin": 520,
+          "wood": 15,
+          "ore": 11,
+          "stone": 16
+        },
+        "items": {
+          "mat.beacon_shard": 1
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 130,
+          "wood": 3,
+          "ore": 2,
+          "stone": 4
+        }
+      },
+      "boss": true,
+      "requiresAny": [
+        "route.clear.route.river.sluice",
+        "route.clear.route.river.mill"
+      ],
+      "firstFlag": "chapter.river.complete",
+      "chapterComplete": "chapter.river.complete"
+    },
+    {
+      "id": "route.kiln.coal",
+      "area": "area.kiln",
+      "name": "Холодный уголь",
+      "durationSeconds": 1140,
+      "requires": [
+        "chapter.river.complete"
+      ],
+      "mechanic": "armor",
+      "enemy": {
+        "hp": 144,
+        "attack": 21,
+        "defense": 11
+      },
+      "experienceReward": 840,
+      "repeatExperience": 155,
+      "rewards": {
+        "resources": {
+          "coin": 400,
+          "wood": 20,
+          "ore": 16,
+          "stone": 23
+        },
+        "items": {
+          "gift.moon_tea": 2
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 100,
+          "wood": 5,
+          "ore": 4,
+          "stone": 5
+        }
+      }
+    },
+    {
+      "id": "route.kiln.market",
+      "area": "area.kiln",
+      "name": "Площадь пустых весов",
+      "durationSeconds": 1260,
+      "requires": [
+        "route.clear.route.kiln.coal"
+      ],
+      "mechanic": "rush",
+      "enemy": {
+        "hp": 153,
+        "attack": 22,
+        "defense": 6
+      },
+      "experienceReward": 886,
+      "repeatExperience": 161,
+      "rewards": {
+        "resources": {
+          "coin": 442,
+          "wood": 20,
+          "ore": 16,
+          "stone": 23,
+          "herb": 32,
+          "cloth": 13
+        },
+        "items": {}
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 110,
+          "wood": 5,
+          "ore": 4,
+          "stone": 5,
+          "herb": 8,
+          "cloth": 3
+        }
+      }
+    },
+    {
+      "id": "route.kiln.mirror",
+      "area": "area.kiln",
+      "name": "Печь зеркальщика",
+      "durationSeconds": 1500,
+      "requires": [
+        "route.clear.route.kiln.market"
+      ],
+      "mechanic": "reserve",
+      "enemy": {
+        "hp": 192,
+        "attack": 23,
+        "defense": 6
+      },
+      "experienceReward": 932,
+      "repeatExperience": 167,
+      "rewards": {
+        "resources": {
+          "coin": 484,
+          "wood": 20,
+          "ore": 16,
+          "stone": 23
+        },
+        "items": {
+          "gear.kiln_bow": 1
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 121,
+          "wood": 5,
+          "ore": 4,
+          "stone": 5
+        }
+      }
+    },
+    {
+      "id": "route.kiln.dye",
+      "area": "area.kiln",
+      "name": "Подземная красильня",
+      "durationSeconds": 1260,
+      "requires": [
+        "route.clear.route.kiln.coal"
+      ],
+      "mechanic": "armor",
+      "enemy": {
+        "hp": 171,
+        "attack": 24,
+        "defense": 11
+      },
+      "experienceReward": 978,
+      "repeatExperience": 173,
+      "rewards": {
+        "resources": {
+          "coin": 526,
+          "wood": 20,
+          "ore": 16,
+          "stone": 23,
+          "herb": 32,
+          "cloth": 13
+        },
+        "items": {}
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 131,
+          "wood": 5,
+          "ore": 4,
+          "stone": 5,
+          "herb": 8,
+          "cloth": 3
+        }
+      }
+    },
+    {
+      "id": "route.kiln.embers",
+      "area": "area.kiln",
+      "name": "Горячий коридор",
+      "durationSeconds": 1500,
+      "requires": [
+        "route.clear.route.kiln.dye"
+      ],
+      "mechanic": "rush",
+      "enemy": {
+        "hp": 180,
+        "attack": 25,
+        "defense": 6
+      },
+      "experienceReward": 1024,
+      "repeatExperience": 179,
+      "rewards": {
+        "resources": {
+          "coin": 568,
+          "wood": 20,
+          "ore": 16,
+          "stone": 23
+        },
+        "items": {
+          "gear.kiln_ring": 1
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 142,
+          "wood": 5,
+          "ore": 4,
+          "stone": 5
+        }
+      }
+    },
+    {
+      "id": "route.kiln.arc",
+      "area": "area.kiln",
+      "name": "Последняя печь",
+      "durationSeconds": 2040,
+      "requires": [
+        "chapter.river.complete"
+      ],
+      "mechanic": "storm",
+      "enemy": {
+        "hp": 209,
+        "attack": 33,
+        "defense": 6
+      },
+      "experienceReward": 1070,
+      "repeatExperience": 185,
+      "rewards": {
+        "resources": {
+          "coin": 610,
+          "wood": 20,
+          "ore": 16,
+          "stone": 23
+        },
+        "items": {
+          "mat.beacon_shard": 1
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 152,
+          "wood": 5,
+          "ore": 4,
+          "stone": 5
+        }
+      },
+      "boss": true,
+      "requiresAny": [
+        "route.clear.route.kiln.mirror",
+        "route.clear.route.kiln.embers"
+      ],
+      "firstFlag": "chapter.kiln.complete",
+      "chapterComplete": "chapter.kiln.complete"
+    },
+    {
+      "id": "route.roadlight.markers",
+      "area": "area.roadlight",
+      "name": "Новые знаки у ворот",
+      "durationSeconds": 1260,
+      "requires": [
+        "chapter.kiln.complete"
+      ],
+      "mechanic": "rush",
+      "enemy": {
+        "hp": 178,
+        "attack": 26,
+        "defense": 8
+      },
+      "experienceReward": 1100,
+      "repeatExperience": 200,
+      "rewards": {
+        "resources": {
+          "coin": 490,
+          "wood": 25,
+          "ore": 21,
+          "stone": 30
+        },
+        "items": {
+          "gift.moon_tea": 2
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 122,
+          "wood": 6,
+          "ore": 5,
+          "stone": 7
+        }
+      }
+    },
+    {
+      "id": "route.roadlight.lantern",
+      "area": "area.roadlight",
+      "name": "Стекло для низких окон",
+      "durationSeconds": 1380,
+      "requires": [
+        "route.clear.route.roadlight.markers"
+      ],
+      "mechanic": "armor",
+      "enemy": {
+        "hp": 187,
+        "attack": 27,
+        "defense": 13
+      },
+      "experienceReward": 1146,
+      "repeatExperience": 206,
+      "rewards": {
+        "resources": {
+          "coin": 532,
+          "wood": 25,
+          "ore": 21,
+          "stone": 30,
+          "herb": 40,
+          "cloth": 17
+        },
+        "items": {}
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 133,
+          "wood": 6,
+          "ore": 5,
+          "stone": 7,
+          "herb": 10,
+          "cloth": 4
+        }
+      }
+    },
+    {
+      "id": "route.roadlight.bridge",
+      "area": "area.roadlight",
+      "name": "Мост обратно домой",
+      "durationSeconds": 1560,
+      "requires": [
+        "route.clear.route.roadlight.lantern"
+      ],
+      "mechanic": "reserve",
+      "enemy": {
+        "hp": 226,
+        "attack": 28,
+        "defense": 8
+      },
+      "experienceReward": 1192,
+      "repeatExperience": 212,
+      "rewards": {
+        "resources": {
+          "coin": 574,
+          "wood": 25,
+          "ore": 21,
+          "stone": 30
+        },
+        "items": {
+          "gear.dawn_mantle": 1
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 143,
+          "wood": 6,
+          "ore": 5,
+          "stone": 7
+        }
+      }
+    },
+    {
+      "id": "route.roadlight.watch",
+      "area": "area.roadlight",
+      "name": "Чужая ночная смена",
+      "durationSeconds": 1380,
+      "requires": [
+        "route.clear.route.roadlight.markers"
+      ],
+      "mechanic": "rush",
+      "enemy": {
+        "hp": 205,
+        "attack": 29,
+        "defense": 8
+      },
+      "experienceReward": 1238,
+      "repeatExperience": 218,
+      "rewards": {
+        "resources": {
+          "coin": 616,
+          "wood": 25,
+          "ore": 21,
+          "stone": 30,
+          "herb": 40,
+          "cloth": 17
+        },
+        "items": {}
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 154,
+          "wood": 6,
+          "ore": 5,
+          "stone": 7,
+          "herb": 10,
+          "cloth": 4
+        }
+      }
+    },
+    {
+      "id": "route.roadlight.letters",
+      "area": "area.roadlight",
+      "name": "Дорога с письмами",
+      "durationSeconds": 1620,
+      "requires": [
+        "route.clear.route.roadlight.watch"
+      ],
+      "mechanic": "armor",
+      "enemy": {
+        "hp": 214,
+        "attack": 30,
+        "defense": 13
+      },
+      "experienceReward": 1284,
+      "repeatExperience": 224,
+      "rewards": {
+        "resources": {
+          "coin": 658,
+          "wood": 25,
+          "ore": 21,
+          "stone": 30
+        },
+        "items": {
+          "gear.dawn_lantern": 1
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 164,
+          "wood": 6,
+          "ore": 5,
+          "stone": 7
+        }
+      }
+    },
+    {
+      "id": "route.roadlight.dawn",
+      "area": "area.roadlight",
+      "name": "Рассвет без проводника",
+      "durationSeconds": 1980,
+      "requires": [
+        "chapter.kiln.complete"
+      ],
+      "mechanic": "storm",
+      "enemy": {
+        "hp": 243,
+        "attack": 38,
+        "defense": 8
+      },
+      "experienceReward": 1330,
+      "repeatExperience": 230,
+      "rewards": {
+        "resources": {
+          "coin": 700,
+          "wood": 25,
+          "ore": 21,
+          "stone": 30
+        },
+        "items": {
+          "mat.beacon_shard": 1
+        }
+      },
+      "repeatRewards": {
+        "resources": {
+          "coin": 175,
+          "wood": 6,
+          "ore": 5,
+          "stone": 7
+        }
+      },
+      "boss": true,
+      "requiresAny": [
+        "route.clear.route.roadlight.bridge",
+        "route.clear.route.roadlight.letters"
+      ],
+      "firstFlag": "chapter.roadlight.complete",
+      "chapterComplete": "chapter.roadlight.complete"
+    }
+  ],
+  "items": [
+    {
+      "id": "gear.ridge_knife",
+      "name": "Клинок проводника",
+      "kind": "gear",
+      "slot": "weapon",
+      "attack": 9,
+      "defense": 0,
+      "ability": "pierce"
+    },
+    {
+      "id": "gear.ridge_spear",
+      "name": "Копьё дозорного",
+      "kind": "gear",
+      "slot": "weapon",
+      "attack": 7,
+      "defense": 3
+    },
+    {
+      "id": "gear.river_mail",
+      "name": "Панцирь перевозчика",
+      "kind": "gear",
+      "slot": "armor",
+      "attack": 0,
+      "defense": 9
+    },
+    {
+      "id": "gear.river_knot",
+      "name": "Узел паромщика",
+      "kind": "gear",
+      "slot": "talisman",
+      "attack": 0,
+      "defense": 3,
+      "ability": "guard"
+    },
+    {
+      "id": "gear.kiln_bow",
+      "name": "Лук печного мастера",
+      "kind": "gear",
+      "slot": "weapon",
+      "attack": 10,
+      "defense": 0,
+      "ability": "quick_strike"
+    },
+    {
+      "id": "gear.kiln_ring",
+      "name": "Кольцо красильщика",
+      "kind": "gear",
+      "slot": "accessory",
+      "attack": 2,
+      "defense": 2
+    },
+    {
+      "id": "gear.dawn_mantle",
+      "name": "Плащ утренней смены",
+      "kind": "gear",
+      "slot": "armor",
+      "attack": 3,
+      "defense": 10
+    },
+    {
+      "id": "gear.dawn_lantern",
+      "name": "Фонарь путника",
+      "kind": "gear",
+      "slot": "talisman",
+      "attack": 5,
+      "defense": 0
+    }
+  ],
+  "journal": {
+    "route.ridge.relay": {
+      "title": "Сорванный колокол",
+      "text": "Север находит колокол не внизу, а на крыше. Кто-то поднимал его против ветра, чтобы сигнал услышали из пещер."
+    },
+    "route.ridge.pinery": {
+      "title": "Сосны без верхушек",
+      "text": "Мира пробует смолу и узнаёт запах печей на перевале. Проводники пережидают бури в старой сушильне."
+    },
+    "route.ridge.shelter": {
+      "title": "Сушильня над обрывом",
+      "text": "На стенах висят куртки с пришитыми бирками. Под каждой записка: куда идти, если обвал отрежет дорогу."
+    },
+    "route.ridge.flags": {
+      "title": "Потерянные флажки",
+      "text": "Ива читает узлы на флажках: это не границы, а старые предупреждения. Тропу можно перенести, не закрывая перевал."
+    },
+    "route.ridge.rope": {
+      "title": "Верёвка для двоих",
+      "text": "Руда оставляет длинную верёвку у отвесной тропы. На обратном пути её второй конец уже привязан с другой стороны."
+    },
+    "route.ridge.horn": {
+      "title": "Голос перевала",
+      "text": "Колокол звенит дважды: один раз в посёлке, второй в пещере. Проводники выходят на свет, впервые не услышав приказа идти поодиночке."
+    },
+    "route.river.ferry": {
+      "title": "Паром без берега",
+      "text": "Паром привязан к двум кольцам сразу. Старый перевозчик держал оба конца, чтобы горожане могли вернуться после паводка."
+    },
+    "route.river.glass": {
+      "title": "Стеклянная отмель",
+      "text": "Под стеклом видны насечки на вёдрах. Это журнал приливов, только записанный не чернилами, а царапинами."
+    },
+    "route.river.sluice": {
+      "title": "Забытая заслонка",
+      "text": "Деревянная заслонка заперта изнутри. Нэй понимает, что её чинили, пока вода уже заходила в мастерскую."
+    },
+    "route.river.seed": {
+      "title": "Семена под илом",
+      "text": "Ива вынимает из ила банку. Семена внутри подписаны чужими именами: каждый обещал посадить что-то для следующего человека."
+    },
+    "route.river.mill": {
+      "title": "Мельница под водой",
+      "text": "Руда находит на колесе отметку безопасного уровня. Если читать её снизу, видно, какое поселение первым получит воду."
+    },
+    "route.river.estuary": {
+      "title": "Сад на двух берегах",
+      "text": "Вода идёт ниже прежней отметки. На обоих берегах загораются лампы; теперь прилив первым узнаёт тот, кто живёт ниже по течению."
+    },
+    "route.kiln.coal": {
+      "title": "Холодный уголь",
+      "text": "Крошка угля остаётся холодной в ладони. Руда говорит, что её жгли не ради жара, а чтобы дым указал дорогу."
+    },
+    "route.kiln.market": {
+      "title": "Площадь пустых весов",
+      "text": "На пустую чашу весов кладут жетон пекаря. Соседи больше не взвешивали хлеб, когда каждый приносил свою долю."
+    },
+    "route.kiln.mirror": {
+      "title": "Печь зеркальщика",
+      "text": "Лиора переворачивает отражатель. Из царапин складывается рисунок всех мест, куда когда-то отправили его копии."
+    },
+    "route.kiln.dye": {
+      "title": "Подземная красильня",
+      "text": "На полу остался синий след. По нему можно дойти до двери, которую ночью видно только с улицы."
+    },
+    "route.kiln.embers": {
+      "title": "Горячий коридор",
+      "text": "Рабочие нарисовали воздуховоды прямо на плитах. На последнем рисунке отмечено место, где можно остановиться и переждать жар."
+    },
+    "route.kiln.arc": {
+      "title": "Последняя печь",
+      "text": "Вместо одного большого огня разгораются три небольших. В них хватает тепла для работы, но ни один мастер больше не может погасить остальные."
+    },
+    "route.roadlight.markers": {
+      "title": "Новые знаки у ворот",
+      "text": "Три фонаря стоят слишком близко. Север разносит их, чтобы развилка читалась даже тем, кто никогда здесь не был."
+    },
+    "route.roadlight.lantern": {
+      "title": "Стекло для низких окон",
+      "text": "Хозяйки оставили на подоконниках старые линзы. Свет от них ложится на сапоги путников, а не в окна соседей."
+    },
+    "route.roadlight.bridge": {
+      "title": "Мост обратно домой",
+      "text": "Под доской моста спрятан список имён. Мира замечает: у вернувшихся вместо отметок стоят рецепты."
+    },
+    "route.roadlight.watch": {
+      "title": "Чужая ночная смена",
+      "text": "Ночной дозор ждёт не бойцов, а смену. Они впервые за много лет оставляют лампу гореть и уходят спать до рассвета."
+    },
+    "route.roadlight.letters": {
+      "title": "Дорога с письмами",
+      "text": "В дороге нашлись письма, не дошедшие до адресатов. В последнем только одна строка: «Я вышел, когда увидел свет»."
+    },
+    "route.roadlight.dawn": {
+      "title": "Рассвет без проводника",
+      "text": "Первый путник приходит один и спрашивает, где поставить свой фонарь. Ива показывает соседний дом: оттуда на дорогу как раз падает тень."
+    }
+  },
+  "mechanics": {
+    "rush": {
+      "label": "Натиск",
+      "hint": "Усиленные удары в нечётных раундах. Сократи бой или возьми защиту."
+    },
+    "armor": {
+      "label": "Панцирь",
+      "hint": "Выше обычная защита. Оружие с пробитием и метки проходят лучше."
+    },
+    "reserve": {
+      "label": "Затяжной бой",
+      "hint": "Большой запас здоровья и усиление после пятого раунда. Помогут частые удары или лечение."
+    },
+    "storm": {
+      "label": "Сильный удар",
+      "hint": "Каждый третий раунд удар сильнее. Защита и лечение дают отряду больше времени."
+    }
+  },
+  "talents": [
+    {
+      "id": "quick_strike",
+      "name": "Двойной выпад",
+      "description": "Дополнительный удар в 1-м и каждом третьем раунде после него.",
+      "level": 2,
+      "role": "Урон"
+    },
+    {
+      "id": "guard",
+      "name": "Караул",
+      "description": "Снижает входящий удар по цели на 2, пока герой в строю.",
+      "level": 2,
+      "role": "Защита"
+    },
+    {
+      "id": "heal",
+      "name": "Лунный сбор",
+      "description": "До 6 здоровья раненой цели через раунд, если отряд не лечит другой союзник.",
+      "level": 2,
+      "role": "Поддержка"
+    },
+    {
+      "id": "pierce",
+      "name": "Опознать слабое место",
+      "description": "В обычных атаках игнорирует до 4 защиты.",
+      "level": 5,
+      "requires": "quick_strike",
+      "role": "Урон"
+    },
+    {
+      "id": "bulwark",
+      "name": "Линия щитов",
+      "description": "Поглощает до 5 вражеского урона вместо 2.",
+      "level": 5,
+      "requires": "guard",
+      "role": "Защита"
+    },
+    {
+      "id": "dewcraft",
+      "name": "Травы под росой",
+      "description": "Лечит до 10 здоровья и ставит метку Росы в каждом третьем раунде.",
+      "level": 5,
+      "requires": "heal",
+      "role": "Поддержка"
+    }
+  ],
+  "workshop": [
+    {
+      "coin": 45,
+      "ore": 2
+    },
+    {
+      "coin": 100,
+      "ore": 4
+    },
+    {
+      "coin": 170,
+      "ore": 8
+    },
+    {
+      "coin": 270,
+      "ore": 13
+    },
+    {
+      "coin": 420,
+      "ore": 20
+    }
+  ],
+  "earlyExperience": {
+    "route.abandoned_mill": 105,
+    "route.fog_woods": 180,
+    "route.road_wraith": 150,
+    "route.witch_hollow": 160,
+    "route.hollow_stag": 210,
+    "route.sunken_quarter": 220,
+    "route.flooded_archive": 290,
+    "route.beacon_approach": 280,
+    "route.lighthouse": 340
+  }
+}

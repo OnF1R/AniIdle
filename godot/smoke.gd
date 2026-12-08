@@ -32,7 +32,7 @@ func run() -> void:
 	var model = Game.new(TEST_SAVE)
 	expect(model.configure_hero("Тест", "unspecified", "short", "amber"),"Configure first hero")
 	expect(model.profiles.size() == 6,"All six original profiles loaded")
-	expect(model.world.routes.size() == 10,"All ten original routes loaded")
+	expect(model.world.routes.size() >= 10,"All ten original routes loaded")
 	expect(not model.start_run("route.fog_woods"),"Locked routes cannot start")
 	var fixture: Dictionary = model.read_json("res://parity.json")
 	expect(model.start_run("route.old_road"),"First expedition starts")

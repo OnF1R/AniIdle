@@ -6,6 +6,7 @@ const HERO_COLORS := ["amber","moss","dusk"]
 
 var world: Dictionary
 var journal: Dictionary
+var campaign: Dictionary = {}
 var profiles: Dictionary = {}
 var state: Dictionary
 var save_path: String
@@ -16,6 +17,15 @@ func _init(path := "user://aniidle.json", now: int = -1):
 	world = read_json("res://world.json")
 	var notes = read_json("res://journal.json")
 	journal = notes if notes is Dictionary else {}
+	var extra = read_json("res://campaign.json")
+	if extra is Dictionary:
+		campaign = extra
+		for field in ["areas","routes","items"]:
+			world[field].append_array(campaign.get(field,[]))
+		journal.merge(campaign.get("journal",{}))
+		for route in world.routes:
+			if campaign.get("earlyExperience",{}).has(route.id):
+				route.experienceReward = campaign.earlyExperience[route.id]
 	for id in read_json("res://content/index.json"):
 		profiles[id] = read_json("res://content/characters/%s.json" % id)
 	state = fresh(unix() if now == -1 else now)
@@ -97,6 +107,17 @@ func validate(s: Variant) -> bool:
 		var p = s.buildings.get(b.id)
 		if not p is Dictionary or not p.get("built") is bool or int(p.get("level",-1)) < 0:
 			return false
+	if s.has("gearRanks"):
+		if not s.gearRanks is Dictionary:
+			return false
+		for id in s.gearRanks:
+			var rank = s.gearRanks[id]
+			if typeof(rank) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(rank)) or rank < 0 or rank > campaign.get("workshop",[]).size() or rank != int(rank) or lookup(world.items,id).get("kind") != "gear":
+				return false
+	if s.hero.has("learnedTalents") and not s.hero.learnedTalents is Array:
+		return false
+	if s.hero.has("activeTalent") and not s.hero.activeTalent is String:
+		return false
 	if s.has("offlineReport"):
 		var report = s.offlineReport
 		if not report is Dictionary or not report.get("resources") is Dictionary or not report.get("items") is Dictionary or not report.get("ready") is bool:
@@ -147,7 +168,7 @@ func hero_stats(s: Dictionary) -> Dictionary:
 	var level := int(s.hero.get("level",1))
 	var result := {"maxHp":int(world.hero.baseHp)+(level-1)*int(world.hero.hpPerLevel),"attack":int(world.hero.baseAttack)+(level-1)*int(world.hero.attackPerLevel),"defense":0}
 	for id in s.equipment.values():
-		var item := lookup(world.items,id)
+		var item := gear_stats(s,id)
 		result.attack += int(item.get("attack",0))
 		result.defense += int(item.get("defense",0))
 	for id in s.hero.get("developmentChoices",[]):
@@ -156,6 +177,76 @@ func hero_stats(s: Dictionary) -> Dictionary:
 		result.attack += int(item.get("attack",0))
 		result.defense += int(item.get("defense",0))
 	return result
+
+func xp_goal() -> int:
+	return int(world.progression.xpPerLevel) * int(state.hero.level) if state.hero.level < world.progression.maxLevel else 0
+
+func gear_stats(s: Dictionary,id: Variant) -> Dictionary:
+	var item := lookup(world.items,id)
+	if item.is_empty():
+		return {}
+	var stats := item.duplicate()
+	var rank := int(s.get("gearRanks",{}).get(id,0))
+	for key in ["attack","defense"]:
+		var base := int(stats.get(key,0))
+		stats[key] = base + rank if base > 0 else 0
+	stats.rank = rank
+	return stats
+
+func workshop_cost(id: String) -> Dictionary:
+	var table: Array = campaign.get("workshop",[])
+	var rank := int(state.get("gearRanks",{}).get(id,0))
+	return table[rank] if rank >= 0 and rank < table.size() else {}
+
+func upgrade_gear(id: String) -> bool:
+	var owned: bool = id in state.equipment.values() or state.inventory.get(id,0) > 0
+	var cost := workshop_cost(id)
+	if not state.buildings.smithy.built or not owned or lookup(world.items,id).get("kind") != "gear" or cost.is_empty() or not can_spend(cost):
+		return false
+	spend(cost)
+	if not state.has("gearRanks"):
+		state.gearRanks = {}
+	state.gearRanks[id] = int(state.gearRanks.get(id,0))+1
+	state.hero.merge(hero_stats(state),true)
+	return true
+
+func talent_available(id: String) -> bool:
+	var talent := lookup(campaign.get("talents",[]),id)
+	var known: Array = state.hero.get("learnedTalents",[])
+	return not talent.is_empty() and not id in known and state.hero.developmentPoints > 0 and state.hero.level >= talent.level and (not talent.has("requires") or talent.requires in known)
+
+func learn_talent(id: String) -> bool:
+	if not talent_available(id):
+		return false
+	if not state.hero.has("learnedTalents"):
+		state.hero.learnedTalents = []
+	state.hero.learnedTalents.append(id)
+	state.hero.developmentPoints -= 1
+	return select_talent(id)
+
+func select_talent(id: String) -> bool:
+	if id != "" and not id in state.hero.get("learnedTalents",[]):
+		return false
+	state.hero.activeTalent = id
+	return true
+
+func hero_abilities(s: Dictionary) -> Array:
+	var result := []
+	var talent: String = s.hero.get("activeTalent","")
+	if talent != "" and talent in s.hero.get("learnedTalents",[]):
+		result.append(talent)
+	for id in s.equipment.values():
+		var ability = lookup(world.items,id).get("ability")
+		if ability != null and not ability in result:
+			result.append(ability)
+	return result
+
+func abandon_run() -> bool:
+	var run = state.expedition
+	if run == null or run.rewardClaimed or run.ready or run.bankedRuns > 0:
+		return false
+	state.expedition = null
+	return true
 
 func xp(amount: int) -> void:
 	var h: Dictionary = state.hero
@@ -166,6 +257,31 @@ func xp(amount: int) -> void:
 		h.level += 1
 		h.developmentPoints += 1
 	h.merge(hero_stats(state),true)
+
+func companion_xp(ids: Array, amount: int) -> void:
+	for id in ids:
+		if id == "hero" or not state.characters.has(id):
+			continue
+		var progress: Dictionary = state.characters[id]
+		var level := maxi(1,int(progress.get("level",1)))
+		var earned := int(progress.get("combatExperience",0))+amount
+		while level < 15 and earned >= 75*level:
+			earned -= 75*level
+			level += 1
+		progress.level = level
+		progress.combatExperience = earned
+
+func reset_development() -> bool:
+	var h: Dictionary = state.hero
+	var spent: int = h.get("developmentChoices",[]).size()+h.get("learnedTalents",[]).size()
+	if spent <= 0:
+		return false
+	h.developmentPoints += spent
+	h.developmentChoices = []
+	h.learnedTalents = []
+	h.activeTalent = ""
+	h.merge(hero_stats(state),true)
+	return true
 
 func train(id: String) -> bool:
 	if state.hero.developmentPoints <= 0 or lookup(world.hero.developmentChoices,id).is_empty():
@@ -363,10 +479,13 @@ func battle(route: Dictionary) -> Dictionary:
 	for id in state.party:
 		if id == "hero":
 			var h := hero_stats(state)
-			troops.append({"id":id,"hp":h.maxHp,"maxHp":h.maxHp,"attack":h.attack,"defense":h.defense,"abilities":[]})
+			var skills := hero_abilities(state)
+			troops.append({"id":id,"hp":h.maxHp,"maxHp":h.maxHp,"attack":h.attack,"defense":h.defense,"abilities":skills,"element":"dew" if "dewcraft" in skills else null})
 		elif profiles.has(id):
 			var c: Dictionary = profiles[id].combat
-			troops.append({"id":id,"hp":c.stats.get("hp",30),"maxHp":c.stats.get("hp",30),"attack":c.stats.get("attack",3),"defense":c.stats.get("defense",0),"abilities":c.get("abilities",[]),"element":c.get("element"),"skillName":c.get("skillName",profiles[id].name)})
+			var rank := maxi(0,int(state.characters.get(id,{}).get("level",1))-1)
+			var max_hp := int(c.stats.get("hp",30))+rank*3
+			troops.append({"id":id,"hp":max_hp,"maxHp":max_hp,"attack":int(c.stats.get("attack",3))+floori(float(rank)/2.0),"defense":int(c.stats.get("defense",0))+floori(float(rank)/3.0),"abilities":c.get("abilities",[]),"element":c.get("element"),"skillName":c.get("skillName",profiles[id].name)})
 	var log: Array[Dictionary] = []
 	var marks := {}
 	var reacted := {}
@@ -379,10 +498,11 @@ func battle(route: Dictionary) -> Dictionary:
 		for f in live:
 			if hp <= 0:
 				break
-			var damage := maxi(1,int(f.attack)-int(enemy.get("defense",0)))
+			var armor := maxi(0,int(enemy.get("defense",0))-(4 if "pierce" in f.abilities else 0))
+			var damage := maxi(1,int(f.attack)-armor)
 			var applied := mini(hp,damage)
 			hp -= applied
-			attacks.append({"actor":f.id,"damage":applied})
+			attacks.append({"actor":f.id,"damage":applied,"ability":"pierce"} if "pierce" in f.abilities else {"actor":f.id,"damage":applied})
 			if "quick_strike" in f.abilities and turn % 3 == 1 and hp > 0:
 				applied = mini(hp,ceili(damage/2.0))
 				hp -= applied
@@ -408,17 +528,27 @@ func battle(route: Dictionary) -> Dictionary:
 			for f in live:
 				if float(f.hp)/f.maxHp < float(target.hp)/target.maxHp:
 					target = f
-			var healers := live.filter(func(f): return "heal" in f.abilities)
+			var healers := live.filter(func(f): return "heal" in f.abilities or "dewcraft" in f.abilities)
 			if turn % 2 == 0 and not healers.is_empty():
-				var healed := mini(6,int(target.maxHp-target.hp))
+				var skilled := healers.filter(func(f): return "dewcraft" in f.abilities)
+				var healer: Dictionary = healers[0] if skilled.is_empty() else skilled[0]
+				var healed := mini(10 if "dewcraft" in healer.abilities else 6,int(target.maxHp-target.hp))
 				target.hp += healed
 				if healed > 0:
-					cues.append({"type":"heal","actor":healers[0].id,"target":target.id,"amount":healed})
-			var guards := live.filter(func(f): return "guard" in f.abilities)
-			var guard := 0 if guards.is_empty() else 2
+					cues.append({"type":"heal","actor":healer.id,"target":target.id,"amount":healed})
+			var guards := live.filter(func(f): return "guard" in f.abilities or "bulwark" in f.abilities)
+			var stronger := guards.filter(func(f): return "bulwark" in f.abilities)
+			var guard := 5 if not stronger.is_empty() else (2 if not guards.is_empty() else 0)
 			if guard > 0:
-				cues.append({"type":"guard","actor":guards[0].id,"target":target.id})
-			var damage := mini(int(target.hp),maxi(1,int(enemy.get("attack",1))-int(target.defense)-guard))
+				var guardian: Dictionary = stronger[0] if not stronger.is_empty() else guards[0]
+				cues.append({"type":"guard","actor":guardian.id,"target":target.id})
+			var attack := int(enemy.get("attack",1))
+			var mechanic: String = route.get("mechanic","")
+			var charged := (mechanic == "rush" and turn%2 == 1) or (mechanic == "storm" and turn%3 == 0) or (mechanic == "reserve" and turn >= 6)
+			if charged:
+				attack += maxi(3,floori(float(attack)/2.0))
+				cues.append({"type":"surge","target":target.id})
+			var damage := mini(int(target.hp),maxi(1,attack-int(target.defense)-guard))
 			target.hp -= damage
 			hit = {"target":target.id,"damage":damage}
 		log.append({"round":turn,"attacks":attacks,"enemyHp":hp,"partyHp":troops.map(func(f): return {"id":f.id,"hp":f.hp}),"incoming":hit,"cues":cues})
@@ -428,7 +558,8 @@ func clear_key(route: Dictionary) -> String:
 	return route.get("firstFlag","route.clear."+route.id)
 
 func route_open(route: Dictionary) -> bool:
-	return route.get("requires",[]).all(func(flag): return state.flags.get(flag,false))
+	var any_flags: Array = route.get("requiresAny",[])
+	return route.get("requires",[]).all(func(flag): return state.flags.get(flag,false)) and (any_flags.is_empty() or any_flags.any(func(flag): return state.flags.get(flag,false)))
 
 func mastered(route: Dictionary) -> bool:
 	return state.flags.get(clear_key(route),false)
@@ -497,6 +628,9 @@ func claim() -> bool:
 	var gain := 0 if not won else (repeat_xp*count if banked or not first else int(route.get("experienceReward",15*int(route.get("power",1)))))
 	if gain > 0:
 		xp(gain)
+		var completed: Dictionary = run.get("bankedBattle",{}) if banked else run.battle
+		var participants: Array = completed.get("party",[]).map(func(f): return f.id)
+		companion_xp(participants if not participants.is_empty() else run.party,gain)
 	effects(bundle.events)
 	if won and first:
 		state.flags[clear_key(route)] = true
@@ -645,6 +779,7 @@ func advance(now: int) -> bool:
 					run.bankedBattle = run.battle
 					run.remainingSeconds = route.durationSeconds
 					run.battle = battle(route)
+					run.party = state.party.duplicate()
 				else:
 					run.ready = true
 		for p in state.buildings.values():

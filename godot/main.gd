@@ -316,7 +316,10 @@ func town_goal() -> Dictionary:
 	if not game.state.flags.get("chapter.1.woods_cleared",false):
 		return {"icon":"nav-map","kicker":"СЛЕДУЮЩАЯ ЗАЦЕПКА","title":"След уходит в туманный лес","detail":"Узнай, почему на дороге остался осколок маячного стекла.","action":"К туманному лесу  ›","open":show_route.bind(game.lookup(game.world.routes,"route.fog_woods"))}
 	if game.state.flags.get("ending.lighthouse_lit",false):
-		return {"icon":"nav-town","kicker":"ПЕРВАЯ ГЛАВА","title":"Путники возвращаются","detail":"Историю маяка можно перечитать в журнале находок.","action":"Открыть журнал  ›","open":show_journal}
+		for chapter in game.campaign.get("chapters",[]):
+			if game.state.flags.get(chapter.unlock,false) and not game.state.flags.get(chapter.complete,false):
+				return {"icon":"nav-map","kicker":"НОВАЯ ГЛАВА","title":chapter.name,"detail":"Выбери одну из двух троп к боссу.","action":"К новой области  ›","open":show_area.bind("area."+chapter.id)}
+		return {"icon":"nav-town","kicker":"КАМПАНИЯ ЗАВЕРШЕНА","title":"Путники возвращаются","detail":"Можно добрать пропущенные маршруты и находки.","action":"Открыть журнал  ›","open":show_journal}
 	return {"icon":"nav-map","kicker":"СЛЕДУЮЩИЙ ВЫБОР","title":"Найдём следующий маршрут?","detail":"Лес даёт травы, лесопилка — руду для снаряжения.","action":"Открыть карту  ›","open":show_expedition}
 
 func building_goal(id: String, title: String, detail: String) -> Dictionary:
@@ -331,7 +334,7 @@ func open_building(id: String) -> void:
 const SITE_IDS := ["expedition_post","atelier","smithy","garden","home","cafe","herbalist"]
 const RESOURCE_NAMES := {"coin":"монеты","wood":"дерево","herb":"травы","stone":"камень","ore":"руда","cloth":"ткань"}
 const SLOTS := {"weapon":"Оружие","armor":"Доспех","accessory":"Аксессуар","talisman":"Талисман"}
-const GEAR_ICONS := {"gear.rusty_sword":"gear-blade","gear.moon_blade":"gear-blade","gear.ash_bow":"gear-bow","gear.iron_spear":"gear-spear","gear.ranger_dagger":"gear-dagger","gear.beacon_key":"gear-key","gear.red_scarf":"gear-scarf","gear.silver_pin":"gear-brooch"}
+const GEAR_ICONS := {"gear.rusty_sword":"gear-blade","gear.moon_blade":"gear-blade","gear.ash_bow":"gear-bow","gear.iron_spear":"gear-spear","gear.ranger_dagger":"gear-dagger","gear.beacon_key":"gear-key","gear.red_scarf":"gear-scarf","gear.silver_pin":"gear-brooch","gear.ridge_knife":"gear-dagger","gear.ridge_spear":"gear-spear","gear.kiln_bow":"gear-bow","gear.kiln_ring":"gear-brooch"}
 
 func commit(operation: Callable, success: Callable) -> void:
 	var before: Dictionary = game.state.duplicate(true)
@@ -421,6 +424,8 @@ func show_character(id: String) -> void:
 	word("%s  •  ДРУЖБА %d  •  БЛИЗОСТЬ %d" % [p.profile.get("profession","").to_upper(),int(progress.friendship),int(progress.romance)],Rect2(27,328,335,23),12,GOLD)
 	var list := section_list(Rect2(16,368,358,374))
 	list_text(list,p.profile.get("description",""))
+	if progress.unlocked:
+		list_text(list,"Боевой уровень %d" % int(progress.level),"Опыт получают участники победившего отряда.")
 	if progress.unlocked and p.materials.get("costumes",[]).size() > 1:
 		list_button(list,"Костюм на улице  ›",show_resident_costumes.bind(id))
 	list_button(list,"Убрать из отряда" if id in game.state.party else "Взять в отряд",func(): commit(game.toggle_party.bind(id),show_character.bind(id)))
@@ -546,14 +551,13 @@ func show_hero() -> void:
 	word("Здоровье  %d" % int(h.maxHp),Rect2(198,187,172,25),16)
 	word("Атака  %d" % int(h.attack),Rect2(198,221,172,25),16)
 	word("Защита  %d" % int(h.defense),Rect2(198,255,172,25),16)
+	var target_xp: int = game.xp_goal()
+	word("%d / %d XP" % [int(h.experience),target_xp] if target_xp > 0 else "Макс. уровень",Rect2(198,282,172,24),13,GOLD)
 	var list := section_list(Rect2(16,326,358,417))
+	list_button(list,"Развитие  ·  %d очк." % int(h.developmentPoints),show_talents,true,h.developmentPoints > 0)
 	for slot in SLOTS:
 		var item = game.state.equipment[slot]
-		list_button(list,SLOTS[slot]+(" · "+name_of(item) if item else " · пусто"),show_slot.bind(slot))
-	if h.developmentPoints > 0:
-		list_text(list,"Очки развития: %d" % int(h.developmentPoints))
-		for choice in game.world.hero.developmentChoices:
-			list_button(list,choice.name,func(): commit(game.train.bind(choice.id),show_hero))
+		list_button(list,SLOTS[slot]+(" · "+gear_name(item) if item else " · пусто"),show_slot.bind(slot))
 	list_button(list,"Имя и облик",show_appearance.bind(false))
 	var festival: bool = hero_look().get("costume") == "festival"
 	if game.state.buildings.atelier.built or festival:
@@ -563,6 +567,60 @@ func show_hero() -> void:
 		list_text(list,"Костюм фонарей откроется после восстановления ателье.")
 	list_button(list,"Сохранение · экспорт / импорт",show_save)
 	navigation("Герой")
+
+func show_talents() -> void:
+	clear("talents")
+	header("Развитие героя")
+	var h: Dictionary = game.state.hero
+	var list := section_list()
+	var selected: String = h.get("activeTalent","")
+	var known: Array = h.get("learnedTalents",[])
+	list_text(list,"Свободно очков: %d" % int(h.developmentPoints),"Одну изученную способность можно взять в бой. Смена бесплатна.")
+	for talent in game.campaign.get("talents",[]):
+		var learned: bool = talent.id in known
+		var active: bool = talent.id == selected
+		var requirement := ""
+		if not learned and h.level < talent.level:
+			requirement += " · ур. %d" % int(talent.level)
+		if not learned and talent.has("requires") and not talent.requires in known:
+			requirement += " · сначала «%s»" % ability_name(talent.requires)
+		list_text(list,talent.role+" · "+talent.name+requirement,talent.description)
+		if active:
+			list_text(list,"Уже выбрана")
+		elif learned:
+			list_button(list,"Выбрать: "+talent.name,func(): commit(game.select_talent.bind(talent.id),show_talents),true,true)
+		else:
+			list_button(list,"Изучить за 1 очко",func(): commit(game.learn_talent.bind(talent.id),show_talents),game.talent_available(talent.id),true)
+	list_text(list,"Тренировка характеристик","Альтернатива изучению способности: постоянный бонус за 1 очко.")
+	for choice in game.world.hero.developmentChoices:
+		var detail := "+%d к атаке" % int(choice.attack) if choice.has("attack") else ("+%d ОЗ" % int(choice.hp) if choice.has("hp") else "+%d к защите" % int(choice.defense))
+		list_button(list,choice.name+" · "+detail,func(): commit(game.train.bind(choice.id),show_talents),h.developmentPoints > 0)
+	if not known.is_empty() or not h.developmentChoices.is_empty():
+		list_button(list,"Вернуть все очки развития",confirm_respec)
+	list_button(list,"‹ К герою",show_hero)
+	navigation("Герой")
+
+func confirm_respec() -> void:
+	var confirm := ConfirmationDialog.new()
+	confirm.dialog_text = "Вернуть потраченные очки? Уровень, инвентарь и уже начатый бой не изменятся."
+	page.add_child(confirm)
+	confirm.confirmed.connect(func(): commit(game.reset_development,show_talents))
+	confirm.popup_centered()
+
+func ability_name(id: String) -> String:
+	if id == "":
+		return "Без способности"
+	if id == "warm_mist":
+		return "Тёплый туман"
+	return game.lookup(game.campaign.get("talents",[]),id).get("name",id)
+
+func gear_name(id: String) -> String:
+	var stats: Dictionary = game.gear_stats(game.state,id)
+	return stats.get("name",id) + (" +%d" % int(stats.rank) if stats.get("rank",0) > 0 else "")
+
+func gear_caption(item: Dictionary) -> String:
+	var line := "Атака %d · Защита %d" % [int(item.get("attack",0)),int(item.get("defense",0))]
+	return line + (" · "+ability_name(item.ability) if item.has("ability") else "")
 
 func hero_look() -> Dictionary:
 	var look = game.state.hero.get("appearance")
@@ -620,10 +678,32 @@ func show_slot(slot: String) -> void:
 	header(SLOTS[slot])
 	var list := section_list()
 	list_button(list,"‹ К герою",show_hero)
-	list_button(list,"Снять",func(): commit(game.equip.bind(slot,null),show_hero),game.state.equipment[slot]!=null)
+	var equipped = game.state.equipment[slot]
+	if equipped != null:
+		list_text(list,"Надето: "+gear_name(equipped),gear_caption(game.gear_stats(game.state,equipped)))
+		list_button(list,"Улучшить в кузнице",show_upgrade.bind(equipped,slot),game.state.buildings.smithy.built)
+		if not game.state.buildings.smithy.built:
+			list_text(list,"Для улучшений восстанови кузницу.")
+		list_button(list,"Снять",func(): commit(game.equip.bind(slot,null),show_hero))
 	for item in game.world.items:
-		if item.kind == "gear" and item.slot == slot and game.state.inventory.get(item.id,0) > 0:
-			list_button(list,"%s  ·  атака %d / защита %d" % [item.name,int(item.get("attack",0)),int(item.get("defense",0))],func(): commit(game.equip.bind(slot,item.id),show_hero),true,true)
+		if item.kind == "gear" and item.slot == slot and game.state.inventory.get(item.id,0) > 0 and item.id != equipped:
+			list_text(list,gear_name(item.id),gear_caption(game.gear_stats(game.state,item.id)))
+			list_button(list,item.name+"  ·  надеть",func(): commit(game.equip.bind(slot,item.id),show_hero),true,true)
+	navigation("Герой")
+
+func show_upgrade(id: String,slot: String) -> void:
+	clear("upgrade")
+	header("Кузница")
+	var list := section_list()
+	list_text(list,gear_name(id),gear_caption(game.gear_stats(game.state,id)))
+	var cost: Dictionary = game.workshop_cost(id)
+	if cost.is_empty():
+		list_text(list,"Предельная ступень: +5.")
+	else:
+		list_text(list,"Следующее улучшение","Каждая ненулевая характеристика вырастет на 1. Улучшенный экземпляр сохраняется при смене вещи.")
+		list_text(list,"Стоимость",cost_text(cost))
+		list_button(list,"Улучшить",func(): commit(game.upgrade_gear.bind(id),show_upgrade.bind(id,slot)),game.can_spend(cost),true)
+	list_button(list,"‹ К снаряжению",show_slot.bind(slot))
 	navigation("Герой")
 
 func signed_changes(changes: Dictionary) -> String:
@@ -687,7 +767,7 @@ func remaining_text() -> String:
 		return "Награда получена"
 	if run.ready:
 		return "Отряд вернулся"
-	return "В пути · %d с" % int(run.remainingSeconds) + ("   +%d проходов" % int(run.bankedRuns) if run.bankedRuns > 0 else "")
+	return "В пути · "+duration_text(int(run.remainingSeconds)) + ("   +%d проходов" % int(run.bankedRuns) if run.bankedRuns > 0 else "")
 
 func show_expedition() -> void:
 	clear("expedition")
@@ -705,12 +785,45 @@ func show_expedition() -> void:
 		list_button(list,"Взять награду",func(): commit(game.claim,show_battle),run.ready or run.bankedRuns>0,true)
 		if run.autoRepeat:
 			list_button(list,"Остановить автоповтор",func(): commit(func(): run.autoRepeat=false;return true,show_expedition))
+		if not run.ready and run.bankedRuns == 0:
+			list_button(list,"Отозвать отряд",confirm_recall)
 	else:
-		for area in game.world.areas:
-			list_text(list,area.name)
-			for route in game.world.routes:
-				if route.area == area.id:
-					list_button(list,route.name + (" · %d с" % int(route.durationSeconds)),show_route.bind(route),game.route_open(route))
+		var areas: Array = game.world.areas.duplicate()
+		areas.reverse()
+		for area in areas:
+			var routes: Array = game.world.routes.filter(func(r): return r.area == area.id)
+			var open: bool = routes.any(func(r): return game.route_open(r))
+			var done: int = routes.filter(func(r): return game.mastered(r)).size()
+			if open:
+				list_button(list,"%s · %d/%d" % [area.name,done,routes.size()],show_area.bind(area.id),true,done<routes.size())
+			elif not area.has("artArea"):
+				list_button(list,area.name+" · закрыто",show_area.bind(area.id),false)
+	navigation("Карта")
+
+func confirm_recall() -> void:
+	var confirm := ConfirmationDialog.new()
+	confirm.dialog_text = "Отозвать отряд? Этот незавершённый поход не принесёт добычу."
+	page.add_child(confirm)
+	confirm.confirmed.connect(func(): commit(game.abandon_run,show_expedition))
+	confirm.popup_centered()
+
+func duration_text(seconds: int) -> String:
+	return "%d с" % seconds if seconds < 60 else ("%d мин %02d с" % [seconds/60,seconds%60] if seconds%60 else "%d мин" % (seconds/60))
+
+func show_area(id: String) -> void:
+	clear("area")
+	var area: Dictionary = game.lookup(game.world.areas,id)
+	header("Карта")
+	var list := section_list()
+	list_text(list,area.name,"Сверь особенности противников и ожидаемую добычу перед выходом.")
+	for route in game.world.routes:
+		if route.area != id:
+			continue
+		var label: String = route.name + ("  ✓" if game.mastered(route) else "  ·  "+duration_text(int(route.durationSeconds)))
+		if route.has("requiresAny") and not game.route_open(route):
+			list_text(list,"Босс откроется после завершения любой из двух троп.")
+		list_button(list,label,show_route.bind(route),game.route_open(route),route.get("boss",false))
+	list_button(list,"‹ К экспедициям",show_expedition)
 	navigation("Карта")
 
 func show_journal() -> void:
@@ -729,7 +842,7 @@ func route_art(route: Dictionary, prefix: String) -> String:
 	# Original catalog has one illustration per area.
 	for i in range(game.world.areas.size()):
 		if game.world.areas[i].id == route.get("area"):
-			var key := "%s-%d" % [prefix,i]
+			var key := "%s-%d" % [prefix,int(game.world.areas[i].get("artArea",i))]
 			if ResourceLoader.exists(ASSETS + key + ".webp"):
 				return key
 	return prefix + "-0"
@@ -749,9 +862,20 @@ func show_route(route: Dictionary) -> void:
 	var names := PackedStringArray()
 	for id in game.state.party:
 		names.append(fighter_name(id))
-	list_text(list,route.name,"Время: %d с · Отряд: %s" % [int(route.durationSeconds),", ".join(names)])
+	list_text(list,route.name,"Время: %s · Отряд: %s" % [duration_text(int(route.durationSeconds)),", ".join(names)])
+	var mechanic: Dictionary = game.campaign.get("mechanics",{}).get(route.get("mechanic",""),{})
+	if not mechanic.is_empty():
+		list_text(list,mechanic.label,mechanic.hint)
+	var skills := PackedStringArray()
+	for id in game.hero_abilities(game.state):
+		skills.append(ability_name(id))
+	if not skills.is_empty():
+		list_text(list,"Способности героя",", ".join(skills))
 	var loot: Dictionary = game.preview_reward(route)
-	list_text(list,"За победу при повторе" if veterans else "За первую победу",bundle_text(loot))
+	var xp_reward := int(route.get("experienceReward",15*int(route.get("power",1))))
+	if veterans:
+		xp_reward = int(route.get("repeatExperience",maxi(1,floori(float(route.get("experienceReward",15))/4))))
+	list_text(list,"За победу при повторе" if veterans else "За первую победу",bundle_text(loot) + " · %d опыта" % xp_reward)
 	list_button(list,"Отправить отряд",func(): commit(game.start_run.bind(route.id,false),show_expedition),true,true)
 	if veterans:
 		list_button(list,"Отправить с автоповтором",func(): commit(game.start_run.bind(route.id,true),show_expedition))
@@ -816,13 +940,14 @@ func show_replay() -> void:
 	for attack in turn.attacks:
 		var action := ""
 		if attack.has("ability"):
-			action = " · " + ({"quick_strike":"Быстрый удар","warm_mist":"Тёплый туман"}.get(attack.ability,attack.ability))
+			action = " · " + ability_name(attack.ability)
 		list_text(list,"%s: −%d ОЗ%s" % [fighter_name(attack.actor),int(attack.damage),action])
 	for cue in turn.get("cues",[]):
 		match cue.type:
 			"mark": list_text(list,"%s: метка «%s»" % [fighter_name(cue.actor),{"dew":"роса","ember":"уголь"}.get(cue.element,cue.element)])
 			"heal": list_text(list,"%s лечит %s: +%d ОЗ" % [fighter_name(cue.actor),fighter_name(cue.target),int(cue.amount)])
 			"guard": list_text(list,"%s прикрывает %s" % [fighter_name(cue.actor),fighter_name(cue.target)])
+			"surge": list_text(list,"Противник усиливает удар")
 	if not turn.incoming.is_empty():
 		list_text(list,"%s получает −%d ОЗ" % [fighter_name(turn.incoming.target),int(turn.incoming.damage)])
 	button("Пропустить  ›",Rect2(19,674,352,66),show_battle,true)
